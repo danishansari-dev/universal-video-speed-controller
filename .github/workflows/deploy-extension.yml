@@ -1,21 +1,44 @@
 # Why this file exists:
 # Automates the packaging and publication of the browser extension to both the
 # Google Chrome Web Store and the Mozilla Firefox Add-ons (AMO) portal.
-# It is triggered automatically when a new release tag (v*) is pushed, or manually
-# from the GitHub Actions UI, ensuring secure, consistent, and error-free releases.
+# It triggers on pushes to 'main' that modify packaged extension files, when a
+# release tag (v*) is pushed, or manually from the GitHub Actions UI.
 #
 # Tricky logic:
-# Firefox requires a browser-specific extension ID which is declared in manifest.firefox.json.
-# Before zipping the Firefox version, we copy manifest.firefox.json over manifest.json,
-# package the zip file, and then discard the changes to preserve the original manifest.json.
+# 1. GitHub Actions does not evaluate 'paths' for tag pushes, so 'v*' tags always run
+#    while pushes to 'main' only trigger when packaged extension files change.
+#    Note: Store uploads require bumping "version" in manifest.json / manifest.firefox.json.
+# 2. Firefox requires a browser-specific extension ID which is declared in manifest.firefox.json.
+#    Before zipping the Firefox version, we copy manifest.firefox.json over manifest.json,
+#    package the zip file, and then discard the changes to preserve the original manifest.json.
 
 name: Deploy Extension to Web Stores
 
 on:
   push:
+    branches:
+      - main
+    paths:
+      - 'manifest.json'
+      - 'manifest.firefox.json'
+      - 'background.js'
+      - 'constants.js'
+      - 'content.js'
+      - 'inject.js'
+      - 'styles.css'
+      - 'popup.html'
+      - 'popup.js'
+      - 'popup.css'
+      - 'assets/icons/**'
+      - '_locales/**'
     tags:
       - 'v*'
   workflow_dispatch:
+
+# Serialize store uploads so concurrent pushes to main do not race on the same version
+concurrency:
+  group: "deploy-extension"
+  cancel-in-progress: false
 
 jobs:
   deploy:
