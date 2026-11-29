@@ -19,7 +19,6 @@ if (!globalThis.YSC_DEFAULT_SHORTCUTS) {
 const SETTING_DEFS = [
   ["widgetEnabled", "Floating widget", "Inline or floating controls"],
   ["keyboardEnabled", "Shortcuts", "Keyboard layer"],
-  ["mouseWheelEnabled", "Wheel / pinch", "Mouse wheel and pinch gestures"],
   ["boostEnabled", "Boost mode", "Hold X"],
   ["rememberPerChannel", "Per channel", "YouTube channel memory"],
   ["rememberGlobally", "Global memory", "Last speed everywhere"],
@@ -31,9 +30,7 @@ const SETTING_DEFS = [
 ];
 const SHORTCUT_NAMES = {
   increase: "Increase speed",
-  increaseAlt: "Increase speed (alternative)",
   decrease: "Decrease speed",
-  decreaseAlt: "Decrease speed (alternative)",
   reset: "Reset speed",
   boost: "Temporary boost",
   widgetToggle: "Toggle widget",
@@ -198,6 +195,31 @@ const loadFallbackSettings = () => new Promise((resolve) => {
 });
 
 const cloneDefaultShortcuts = () => JSON.parse(JSON.stringify(DEFAULT_SHORTCUTS));
+
+/**
+ * Normalizes stored shortcuts against supported DEFAULT_SHORTCUTS keys.
+ *
+ * Why this exists:
+ * When the popup falls back to reading chrome.storage.local directly without a live content script,
+ * removed shortcut keys stored by older versions must be stripped so they do not appear in the UI.
+ *
+ * @param {object} storedShortcuts - Raw shortcut map from local storage.
+ * @returns {object} Normalized shortcut map matching DEFAULT_SHORTCUTS keys.
+ */
+const normalizeFallbackShortcuts = (storedShortcuts) => {
+  const source = storedShortcuts && typeof storedShortcuts === "object" && !Array.isArray(storedShortcuts)
+    ? storedShortcuts
+    : {};
+
+  return Object.fromEntries(
+    Object.entries(DEFAULT_SHORTCUTS).map(([action, fallback]) => [
+      action,
+      source[action] && typeof source[action] === "object"
+        ? { ...fallback, ...source[action] }
+        : { ...fallback }
+    ])
+  );
+};
 
 const saveLocal = (key, value) => {
   chrome.storage.local.set({ [key]: value });
@@ -644,7 +666,6 @@ const bootstrapFallbackState = async () => {
       enabled,
       widgetEnabled: values["youtubeSpeedController.widgetHidden"] !== true,
       keyboardEnabled: values["youtubeSpeedController.keyboardEnabled"] !== false,
-      mouseWheelEnabled: values["youtubeSpeedController.mouseWheelEnabled"] !== false,
       boostEnabled: values["youtubeSpeedController.boostEnabled"] !== false,
       rememberPerChannel: values["youtubeSpeedController.rememberPerChannel"] === true,
       rememberGlobally: values["youtubeSpeedController.rememberGlobally"] !== false,
@@ -660,7 +681,7 @@ const bootstrapFallbackState = async () => {
     // Why this exists:
     // Tracks fallback prompt dismissal status in the local state in case the content script is disconnected.
     reviewPromptDismissed: values["youtubeSpeedController.reviewPromptDismissed"] === true,
-    shortcuts: values["youtubeSpeedController.shortcuts"] || cloneDefaultShortcuts(),
+    shortcuts: normalizeFallbackShortcuts(values["youtubeSpeedController.shortcuts"]),
     video: { title: "", duration: 0, currentTime: 0, paused: true },
     tab: {
       domain: "",
