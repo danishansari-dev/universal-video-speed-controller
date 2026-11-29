@@ -80,14 +80,19 @@ describe("background.js seeding and migration tests", () => {
     expect(chrome.storage.local.set).toHaveBeenCalled();
     expect(storageData["youtubeSpeedController.enabled"]).toBe(true);
     expect(storageData["youtubeSpeedController.playbackRate"]).toBe(1);
+    expect(storageData["youtubeSpeedController.mouseWheelEnabled"]).toBeUndefined();
     expect(storageData["youtubeSpeedController.shortcuts"]).toBeDefined();
+    expect(storageData["youtubeSpeedController.shortcuts"].increaseAlt).toBeUndefined();
+    expect(storageData["youtubeSpeedController.shortcuts"].decreaseAlt).toBeUndefined();
   });
 
-  test("migrates legacy shortcuts to brackets while maintaining alternates", () => {
-    // Seed storage with legacy shortcuts
+  test("migrates legacy shortcuts to brackets and removes deprecated alternates", () => {
+    // Seed storage with legacy shortcuts and removed alternate keys
     storageData["youtubeSpeedController.shortcuts"] = {
       increase: { label: "Shift + .", code: "Period", shift: true },
+      increaseAlt: { label: "Shift + .", code: "Period", shift: true },
       decrease: { label: "Shift + ,", code: "Comma", shift: true },
+      decreaseAlt: { label: "Shift + ,", code: "Comma", shift: true },
       reset: { label: "Shift + Backspace", code: "Backspace", shift: true }
     };
 
@@ -100,8 +105,8 @@ describe("background.js seeding and migration tests", () => {
     expect(migrated.increase.code).toBe("BracketRight");
     expect(migrated.decrease.code).toBe("BracketLeft");
     expect(migrated.reset.code).toBe("Backslash");
-    // Alternates should be added
-    expect(migrated.increaseAlt.code).toBe("Period");
-    expect(migrated.decreaseAlt.code).toBe("Comma");
+    // Removed alternative shortcuts should be pruned
+    expect(migrated.increaseAlt).toBeUndefined();
+    expect(migrated.decreaseAlt).toBeUndefined();
   });
 });
