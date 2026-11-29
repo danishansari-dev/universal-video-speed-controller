@@ -28,12 +28,15 @@ describe("constants.js unit tests", () => {
     expect(format(11)).toBe("10x");
   });
 
-  test("YSC_DEFAULT_SHORTCUTS has required actions", () => {
+  test("YSC_DEFAULT_SHORTCUTS has required actions and omits removed controls", () => {
     const shortcuts = globalThis.YSC_DEFAULT_SHORTCUTS;
     expect(shortcuts).toBeDefined();
     expect(shortcuts.increase.code).toBe("BracketRight");
     expect(shortcuts.decrease.code).toBe("BracketLeft");
     expect(shortcuts.reset.code).toBe("Backslash");
     expect(shortcuts.boost.code).toBe("KeyX");
+    expect(shortcuts.increaseAlt).toBeUndefined();
+    expect(shortcuts.decreaseAlt).toBeUndefined();
+    expect(globalThis.YSC_STORAGE_KEYS.mouseWheelEnabled).toBeUndefined();
   });
 });
