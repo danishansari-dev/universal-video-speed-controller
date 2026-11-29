@@ -12,6 +12,9 @@
 #    Before zipping the Firefox version, we copy manifest.firefox.json over manifest.json,
 #    package the zip file, and then discard the changes to preserve the original manifest.json.
 
+# 3. GitHub Actions forbids referencing 'secrets.*' directly in step 'if:' conditions,
+#    so we evaluate whether Firefox secrets exist into a job-level 'env' flag first.
+
 name: Deploy Extension to Web Stores
 
 on:
@@ -44,6 +47,8 @@ jobs:
   deploy:
     name: Package and Deploy Extension
     runs-on: ubuntu-latest
+    env:
+      FIREFOX_PUBLISH_ENABLED: ${{ secrets.FIREFOX_JWT_ISSUER != '' && secrets.FIREFOX_JWT_SECRET != '' }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -81,17 +86,17 @@ jobs:
       # 2. Package and Publish to Firefox Add-ons (AMO)
       # ----------------------------------------------------
       - name: Switch Manifest for Firefox
-        if: ${{ secrets.FIREFOX_JWT_ISSUER != '' && secrets.FIREFOX_JWT_SECRET != '' }}
+        if: env.FIREFOX_PUBLISH_ENABLED == 'true'
         run: |
           cp manifest.firefox.json manifest.json
 
       - name: Create Firefox ZIP Bundle
-        if: ${{ secrets.FIREFOX_JWT_ISSUER != '' && secrets.FIREFOX_JWT_SECRET != '' }}
+        if: env.FIREFOX_PUBLISH_ENABLED == 'true'
         run: |
           zip -r universal-video-speed-controller-firefox.zip manifest.json background.js constants.js content.js inject.js styles.css popup.html popup.js popup.css assets/icons _locales
 
       - name: Publish to Firefox Add-ons (AMO)
-        if: ${{ secrets.FIREFOX_JWT_ISSUER != '' && secrets.FIREFOX_JWT_SECRET != '' }}
+        if: env.FIREFOX_PUBLISH_ENABLED == 'true'
         uses: cardinalby/webext-buildtools-firefox-addons-action@v1
         with:
           zipFilePath: universal-video-speed-controller-firefox.zip
