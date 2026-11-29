@@ -31,7 +31,6 @@
   const MAX_PLAYBACK_RATE = 10;
   const BOOST_RATE = 2;
   const TOAST_TIMEOUT_MS = 900;
-  const WHEEL_THROTTLE_MS = 120;
   const HOLD_START_DELAY_MS = 260;
   const HOLD_REPEAT_MS = 85;
   const SUPPRESS_CLICK_AFTER_HOLD_MS = 500;
@@ -303,7 +302,6 @@
       this.widgetHidden = false;
       this.toastHidden = false;
       this.keyboardEnabled = true;
-      this.mouseWheelEnabled = true;
       this.boostEnabled = true;
       this.rememberPerChannel = false;
       this.rememberGlobally = true;
@@ -496,7 +494,6 @@
               widgetHidden: result[STORAGE_KEYS.widgetHidden] === true,
               toastHidden: result[STORAGE_KEYS.toastHidden] === true || result[STORAGE_KEYS.toastHidden] === "true",
               keyboardEnabled: result[STORAGE_KEYS.keyboardEnabled] !== false,
-              mouseWheelEnabled: result[STORAGE_KEYS.mouseWheelEnabled] !== false,
               boostEnabled: result[STORAGE_KEYS.boostEnabled] !== false,
               rememberPerChannel: result[STORAGE_KEYS.rememberPerChannel] === true,
               rememberGlobally: result[STORAGE_KEYS.rememberGlobally] !== false,
@@ -544,7 +541,6 @@
         widgetHidden: false,
         toastHidden: false,
         keyboardEnabled: true,
-        mouseWheelEnabled: true,
         boostEnabled: true,
         rememberPerChannel: false,
         rememberGlobally: true,
@@ -601,10 +597,6 @@
         case "keyboardEnabled":
           this.keyboardEnabled = Boolean(value);
           this.saveSetting(STORAGE_KEYS.keyboardEnabled, this.keyboardEnabled);
-          break;
-        case "mouseWheelEnabled":
-          this.mouseWheelEnabled = Boolean(value);
-          this.saveSetting(STORAGE_KEYS.mouseWheelEnabled, this.mouseWheelEnabled);
           break;
         case "boostEnabled":
           this.boostEnabled = Boolean(value);
@@ -2962,10 +2954,10 @@
      * @returns {number} Offset integer (1, -1, or 0).
      */
     getShortcutDirection(event) {
-      if (this.shortcutMatches(event, this.settings.shortcuts.increase) || this.shortcutMatches(event, this.settings.shortcuts.increaseAlt)) {
+      if (this.shortcutMatches(event, this.settings.shortcuts.increase)) {
         return 1;
       }
-      if (this.shortcutMatches(event, this.settings.shortcuts.decrease) || this.shortcutMatches(event, this.settings.shortcuts.decreaseAlt)) {
+      if (this.shortcutMatches(event, this.settings.shortcuts.decrease)) {
         return -1;
       }
       return 0;
@@ -3144,94 +3136,6 @@
     }
   }
 
-  // --- MOUSE WHEEL MANAGER ---
-
-  /**
-   * Captures Ctrl + Scroll adjustments over video components.
-   * 
-   * Why this exists:
-   * Separates mouse scroll interception logic and caps event processing speeds.
-   */
-  class WheelManager {
-    /**
-     * @danishansari-dev settings - SettingsManager instance reference.
-     * @danishansari-dev controller - VideoController instance reference.
-     * @danishansari-dev observer - DOMObserver instance reference.
-     */
-    constructor(settings, controller, observer) {
-      this.settings = settings;
-      this.controller = controller;
-      this.observer = observer;
-      this.lastWheelAt = 0;
-
-      this.boundWheel = this.handleWheel.bind(this);
-    }
-
-    /**
-     * Intercepts scrolling inputs.
-     * 
-     * @danishansari-dev event - WheelEvent.
-     */
-    handleWheel(event) {
-      if (
-        !this.settings.enabled
-        || !this.settings.mouseWheelEnabled
-        || !event.ctrlKey
-        || event.altKey
-        || event.metaKey
-        || event.shiftKey
-        || event.deltaY === 0
-      ) {
-        return;
-      }
-
-      if (!this.settings.isExtensionControllingPage()) return;
-      if (globalThis.YSC_SHORTCUTS?.isTypingContext(event)) return;
-
-      const pathVideo = event.composedPath().find(
-        (node) => node instanceof HTMLVideoElement && this.observer.isVideoUsable(node)
-      );
-      if (pathVideo) {
-        this.observer.lastPointerVideo = pathVideo;
-      }
-
-      const targetVideo = this.controller.getVideo();
-      const player = this.controller.getPlayer();
-      const overYoutubeChrome = player && event.composedPath().includes(player);
-      const overVideo = pathVideo || (targetVideo && event.composedPath().includes(targetVideo));
-
-      if (!overYoutubeChrome && !overVideo) return;
-
-      event.preventDefault();
-      event.stopImmediatePropagation();
-
-      const now = performance.now();
-      if (now - this.lastWheelAt < WHEEL_THROTTLE_MS) {
-        return;
-      }
-      this.lastWheelAt = now;
-      this.controller.moveRate(event.deltaY < 0 ? 1 : -1, { notify: true });
-    }
-
-    /**
-     * Registers listeners.
-     * 
-     * @danishansari-dev - None
-     */
-    start() {
-      window.addEventListener("wheel", this.boundWheel, { capture: true, passive: false });
-    }
-
-    /**
-     * Detaches scroll events.
-     * 
-     * @danishansari-dev - None
-     */
-    cleanup() {
-      window.removeEventListener("wheel", this.boundWheel, true);
-    }
-  }
-
   // --- ANALYTICS MANAGER ---
 
   /**
@@ -3398,7 +3302,6 @@
       this.widgetUI = new WidgetUI(this.settings, this.controller, this.observer);
       this.toastUI = new ToastUI();
       this.shortcutManager = new ShortcutManager(this.settings, this.controller);
-      this.wheelManager = new WheelManager(this.settings, this.controller, this.observer);
       this.analyticsManager = new AnalyticsManager(this.settings, this.controller);
 
       // Single global-scope lookup access for UI/shortcut managers
@@ -3479,7 +3382,6 @@
         enabled: this.settings.enabled,
         widgetEnabled: !this.settings.widgetHidden,
         keyboardEnabled: this.settings.keyboardEnabled,
-        mouseWheelEnabled: this.settings.mouseWheelEnabled,
         boostEnabled: this.settings.boostEnabled,
         rememberPerChannel: this.settings.rememberPerChannel,
         rememberGlobally: this.settings.rememberGlobally,
@@ -3874,7 +3776,6 @@
 
       this.observer.start();
       this.shortcutManager.start();
-      this.wheelManager.start();
       this.analyticsManager.start();
 
       this.refresh();
@@ -3913,7 +3814,6 @@
       this.widgetUI.cleanup();
       this.toastUI.cleanup();
       this.shortcutManager.cleanup();
-      this.wheelManager.cleanup();
       this.analyticsManager.cleanup();
 
       if (typeof chrome !== "undefined" && chrome.runtime?.onMessage) {
