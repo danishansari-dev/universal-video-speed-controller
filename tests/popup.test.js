@@ -58,6 +58,7 @@ describe("popup.js tests", () => {
       global.test_shortcutLabelFromEvent = shortcutLabelFromEvent;
       global.renderState = renderState;
       global.setPopupState = (s) => { state = s; };
+      global.test_normalizeFallbackShortcuts = normalizeFallbackShortcuts;
     `;
     
     // Evaluate the script in this global environment
@@ -164,5 +165,24 @@ describe("popup.js tests", () => {
     global.setPopupState(stateWithConflict);
     global.renderState();
     expect(document.getElementById("conflictWarning").hidden).toBe(false);
+  });
+
+  test("popup omits removed wheel setting and alternative shortcuts", () => {
+    const normalized = global.test_normalizeFallbackShortcuts({
+      increase: { label: "]", code: "BracketRight" },
+      increaseAlt: { label: "Shift + .", code: "Period", shift: true },
+      decreaseAlt: { label: "Shift + ,", code: "Comma", shift: true }
+    });
+    expect(normalized.increaseAlt).toBeUndefined();
+    expect(normalized.decreaseAlt).toBeUndefined();
+
+    global.setPopupState({
+      ...mockState,
+      shortcuts: normalized
+    });
+    global.renderState();
+
+    expect(document.getElementById("settingsGrid").textContent).not.toContain("Wheel / pinch");
+    expect(document.getElementById("shortcutList").textContent).not.toContain("alternative");
   });
 });
