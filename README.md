@@ -7,7 +7,7 @@
 
 A modern, high-performance browser extension for fast, precise HTML5 video playback speed control on any website. 
 
-The extension injects a native-feeling floating speed widget, toolbar popup controls, keyboard shortcuts, mouse scroll gestures, touchpad pinch configurations, per-site default rules, and calculates offline watch time saved analytics.
+The extension injects a native-feeling floating speed widget, toolbar popup controls, keyboard shortcuts, per-site default rules, and calculates offline watch time saved analytics.
 
 ![Universal Video Speed Controller promo](assets/store/promo-1280x800.png)
 
@@ -20,7 +20,6 @@ The extension injects a native-feeling floating speed widget, toolbar popup cont
 * **Floating Widget & YouTube Thumbnail Preview**: A lightweight, autohiding `- / speed / +` widget overlaying the active video player. Supports native main video controls as well as YouTube thumbnail preview hover cards with dynamic obstacle avoidance and adaptive small-card scaling.
 * **Keyboard Hotkeys**: Fully customizable hotkeys for speed up, slow down, speed reset, widget toggle, and fullscreen HUD toggle.
 * **Temporary Boost Mode**: Press and hold `X` to temporarily accelerate video playback (default `2x`); release the key to immediately restore the previous speed.
-* **Mouse Scroll & Touchpad Gestures**: Adjust speeds by holding `Ctrl` and scrolling your mouse wheel over the video player, or use pinch-in/pinch-out trackpad gestures.
 * **Frosted Fullscreen HUD**: A clean, non-intrusive center toast overlay displaying playback speed values and percentage sliders during fullscreen.
 * **Smart Memory Rules**: Save preferred speeds globally, per domain (e.g. YouTube at 1.75x, Netflix at 1.1x), or per YouTube channel.
 * **Gated Access**: Set domain configurations to run the extension on all websites, allowed domains only (allowlist), or block specific sites (blocklist).
@@ -48,14 +47,12 @@ The promotional assets in `assets/store/` detail the user interface:
 
 | Shortcut | Action | Details / Behaviors |
 | --- | --- | --- |
-| `]` or `Shift` + `.` | Increase Speed | Increases speed rate by `0.25x` steps (up to `10.0x`). |
-| `[` or `Shift` + `,` | Decrease Speed | Decreases speed rate by `0.25x` steps (down to `0.25x`). |
+| `]` | Increase Speed | Increases speed rate by `0.25x` steps (up to `10.0x`). |
+| `[` | Decrease Speed | Decreases speed rate by `0.25x` steps (down to `0.25x`). |
 | `\` | Reset Speed | Instantly restores playback rate back to normal `1.0x`. |
 | Hold `X` | Temporary Boost | Speeds up video while pressed; restores rate on key release. |
 | `Shift` + `S` | Toggle Widget | Hides or reveals the floating controls widget overlay. |
 | `Shift` + `H` | Toggle HUD Toast | Toggles the center fullscreen toast speed notification. |
-| `Ctrl` + Mouse Scroll | Scroll Speed | Adjusts playback speed by scrolling over the active player. |
-| Trackpad Pinch | Pinch Adjust | Pinch-in/pinch-out trackpad gestures adjust speed rates. |
 
 ---
 
@@ -84,7 +81,7 @@ The promotional assets in `assets/store/` detail the user interface:
 
 The extension is designed to run cleanly, ensuring zero performance drops:
 
-* **Modular Singleton Orchestrator**: Code in `content.js` is partitioned into separate single-responsibility classes (`SettingsManager`, `DOMObserver`, `VideoController`, `WidgetUI`, `ToastUI`, `ShortcutManager`, `WheelManager`, `AnalyticsManager`) unified under a central `AppController`.
+* **Modular Singleton Orchestrator**: Code in `content.js` is partitioned into separate single-responsibility classes (`SettingsManager`, `DOMObserver`, `VideoController`, `WidgetUI`, `ToastUI`, `ShortcutManager`, `AnalyticsManager`) unified under a central `AppController`.
 * **High-Performance DOM Traversal**: Instead of periodic deep DOM scanning using CPU-heavy queries (which causes layout thrashing), the script listens to event-driven mutations (`MutationObserver`) and uses tree walkers to skip layout-only nodes. CPU overhead is close to 0%.
 * **YouTube Thumbnail Obstacle Clearance Algorithm**: Evaluates native YouTube overlay bounds (mute buttons, captions, time badges) and places the floating widget into candidate safe slots (below captions, bottom-left/center, top-left/center while strictly protecting YouTube's top-right control area). Dynamically hides the widget if no obstruction-free slot exists.
 * **Zero-Leak Lifecycle & Teardown**: To resolve extension context invalidation errors during reloads, the script registers a global `__youtubeSpeedControllerCleanup` callback. It completely tears down previous handlers, observers, timers, and elements before launching a new instance.
