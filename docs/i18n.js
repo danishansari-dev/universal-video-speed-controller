@@ -151,8 +151,8 @@
       'nav.about': 'About',
       'nav.updates': 'Updates',
       'nav.install': 'Install Extension',
-      'hero.title': 'Speed Up Lectures, Courses, and Video Anywhere',
-      'hero.lede': 'Take absolute command of playback speed. Jump from 0.25x to 10.0x, use custom hotkeys, adjust with mouse wheels, and configure rules per website. Completely offline and 100% private.',
+      'hero.title': 'Universal Video Speed Controller for Chrome & Firefox',
+      'hero.lede': 'Control HTML5 video playback speed from 0.25x to 10.0x on any website. Customize keyboard shortcuts, hold X for instant 2x boost, set per-site rules, and track watch time saved offline.',
       'hero.chrome': 'Add to Chrome (Free)',
       'hero.firefox': 'Get Firefox Add-on',
       'hero.stat1': 'Playback Control',
@@ -161,7 +161,7 @@
       'hero.stat3Title': 'Universal',
       'hero.stat3': 'All Video Platforms',
       'demo.eyebrow': 'Interactive Demo',
-      'demo.title': 'Try Playback Speed Gestures Right Here',
+      'demo.title': 'Try Playback Speed Controls Right Here',
       'demo.subtitle': 'Click play on the video below to test how the controls function. Adjust speeds using the presets, the floating speed widget, or your keyboard shortcuts.',
       'demo.panelTitle': 'Sandbox Control Panel',
       'demo.panelDesc': 'Click inside the video to focus, then use these controls:',
@@ -170,7 +170,7 @@
       'demo.speedUp': 'Speed Up',
       'demo.slowDown': 'Slow Down',
       'demo.reset': 'Reset (1x)',
-      'demo.boost': '2x Boost',
+      'demo.boost': '2x Boost (Hold)',
       'demo.scroll': 'over video',
       'cta.title': 'Start Controlling Your Video Playback Today',
       'cta.desc': 'Install the lightweight browser extension. Zero configuration required, 100% free, and completely open source.',
@@ -186,7 +186,7 @@
       'footer.legal': 'Legal',
       'footer.privacy': 'Privacy Policy',
       'footer.terms': 'Terms & Conditions',
-      'footer.copyright': '© 2026 Danish Ansari. Open source under the MIT License.',
+      'footer.copyright': '© 2026 Mohammad Danish Ansari. Open source under the MIT License.',
       'lang.modalTitle': 'Select Language / Country',
       'lang.searchPlaceholder': 'Search language or country (e.g. Japan, Arabic, Brazil)...',
       'lang.noResults': 'No matching language or country found.',
@@ -1124,14 +1124,21 @@
         autoDisplay: false
       }, 'google_translate_element');
 
-      // Give the widget a moment to render its hidden <select>, then apply targetLang
-      setTimeout(() => {
+      // Poll briefly until Google Translate populates .goog-te-combo options
+      let attempts = 0;
+      const pollTimer = setInterval(() => {
+        attempts += 1;
         const combo = document.querySelector('.goog-te-combo');
-        if (combo && targetLang !== 'en') {
-          combo.value = targetLang;
-          combo.dispatchEvent(new Event('change'));
+        if (combo && combo.options && combo.options.length > 0) {
+          clearInterval(pollTimer);
+          if (targetLang !== 'en') {
+            combo.value = targetLang;
+            combo.dispatchEvent(new Event('change'));
+          }
+        } else if (attempts >= 30) {
+          clearInterval(pollTimer);
         }
-      }, 300);
+      }, 150);
     };
 
     const script = document.createElement('script');
@@ -1183,7 +1190,7 @@
 
     const badge = document.querySelector('.lang-btn-code');
     if (badge) {
-      badge.textContent = langCode.toUpperCase();
+      badge.textContent = langObj.native;
     }
 
     const langBtn = document.querySelector('.lang-btn');
