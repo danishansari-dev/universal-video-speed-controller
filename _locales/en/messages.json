@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "Universal Video Speed Controller",
+    "message": "Video Speed Controller - Universal 0.25x-10x",
     "description": "The name of the extension."
   },
   "extDescription": {
-    "message": "Playback speed controls for HTML5 video on any website - shortcuts, floating widget, popup, and per-site memory.",
+    "message": "Speed up or slow down any HTML5 video (0.25x-10x). Bypass 2x limits with hotkeys, Hold X boost, floating widget & per-site memory.",
     "description": "The description of the extension."
   },
   "actionTitle": {
