@@ -3,23 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Features - Universal Video Speed Controller</title>
-  <meta name="description" content="Explore advanced playback controls: 0.25x-10x presets, customizable hotkeys, Ctrl + mouse scroll gestures, per-site memory rules, and local watch analytics.">
+  <title>Features: Hotkeys, Site Rules &amp; HUD | Universal Speed</title>
+  <meta name="description" content="Explore Universal Video Speed Controller features: 0.25x to 10x speeds, custom shortcuts, YouTube channel rules, frosted overlay HUD, and offline insights.">
+  <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://danishansari-dev.github.io/universal-video-speed-controller/features.html" />
-  
+
   <!-- Open Graph / Facebook SEO -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://danishansari-dev.github.io/universal-video-speed-controller/features.html">
-  <meta property="og:title" content="Features - Universal Video Speed Controller">
-  <meta property="og:description" content="Explore advanced playback controls: 0.25x-10x presets, customizable hotkeys, Ctrl + mouse scroll gestures, per-site memory rules, and local watch analytics.">
+  <meta property="og:title" content="Features: Hotkeys, Site Rules &amp; HUD | Universal Speed">
+  <meta property="og:description" content="Explore Universal Video Speed Controller features: 0.25x to 10x speeds, custom shortcuts, YouTube channel rules, frosted overlay HUD, and offline insights.">
   <meta property="og:image" content="https://danishansari-dev.github.io/universal-video-speed-controller/assets/store/promo-1280x800.png">
 
   <!-- Twitter Card SEO -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://danishansari-dev.github.io/universal-video-speed-controller/features.html">
-  <meta name="twitter:title" content="Features - Universal Video Speed Controller">
-  <meta name="twitter:description" content="Explore advanced playback controls: 0.25x-10x presets, customizable hotkeys, Ctrl + mouse scroll gestures, per-site memory rules, and local watch analytics.">
+  <meta name="twitter:title" content="Features: Hotkeys, Site Rules &amp; HUD | Universal Speed">
+  <meta name="twitter:description" content="Explore Universal Video Speed Controller features: 0.25x to 10x speeds, custom shortcuts, YouTube channel rules, frosted overlay HUD, and offline insights.">
   <meta name="twitter:image" content="https://danishansari-dev.github.io/universal-video-speed-controller/assets/store/promo-1280x800.png">
+
+  <!-- Why this exists:
+     Breadcrumb schema for search result hierarchy and site structure clarity. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://danishansari-dev.github.io/universal-video-speed-controller/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Features",
+        "item": "https://danishansari-dev.github.io/universal-video-speed-controller/features.html"
+      }
+    ]
+  }
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,8 +55,8 @@
 
   <!-- NAVBAR -->
   <nav class="navbar">
-    <a class="logo notranslate" href="index.html" aria-label="Universal Video Speed Controller Home">
-      <img src="assets/icons/icon-128.png" alt="Universal Video Speed Controller logo">
+    <a class="logo notranslate" href="./" aria-label="Universal Video Speed Controller Home">
+      <img src="assets/icons/icon-128.png" alt="Universal Video Speed Controller logo" width="32" height="32">
       <span>Universal Video Speed Controller</span>
     </a>
     <div class="nav-links">
@@ -43,41 +67,47 @@
       <a href="changelog.html" data-i18n="nav.updates">Updates</a>
     </div>
     <div class="nav-actions">
-      <button type="button" class="lang-btn notranslate" aria-label="Change Language" title="Change Language">
-        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        <span class="lang-btn-code">EN</span>
-      </button>
       <button class="theme-btn" aria-label="Toggle theme" title="Toggle Light/Dark Mode">
         <svg class="moon-icon" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393.007a7.5 7.5 0 0 0 7.92 12.446A9 9 0 1 1 12 3zm0 2a7 7 0 1 0 5.002 11.895A9.5 9.5 0 0 1 12.5 5.005c-.167-.003-.334-.005-.5-.005z"/></svg>
         <svg class="sun-icon" viewBox="0 0 24 24"><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12zm0-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.515 4.929l1.414-1.414 2.122 2.122-1.414 1.414-2.122-2.122zM16.95 18.364l1.414-1.414 2.122 2.122-1.414 1.414-2.122-2.122zM1 11h3v2H1v-2zm19 0h3v2h-3v-2zM3.515 19.071l2.122-2.122 1.414 1.414-2.122 2.122-1.414-1.414zm13.435-14.14l2.122-2.122 1.414 1.414-2.122 2.122-1.414-1.414z"/></svg>
       </button>
       <a href="https://chromewebstore.google.com/detail/universal-video-speed-con/gjinmpjidodkbcgooeldokolkgejcfcp" target="_blank" class="nav-btn" rel="noreferrer" data-i18n="nav.install">Install Extension</a>
+      <button type="button" class="lang-btn notranslate" aria-label="Change Language" title="Change Language">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span class="lang-btn-code">English</span>
+        <svg class="lang-chevron" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
     </div>
   </nav>
 
   <!-- FEATURES HERO -->
   <section class="section" style="padding-top: 140px;">
+    <nav class="breadcrumbs center" aria-label="Breadcrumb">
+      <a href="./">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Features</span>
+    </nav>
     <div class="section-header center">
       <span class="eyebrow">Advanced Feature Set</span>
       <h1>Full Playback Control Without the Noise</h1>
-      <p>Universal Video Speed Controller is engineered for speed, efficiency, and complete keyboard and gesture automation on any website.</p>
+      <p>Universal Video Speed Controller is engineered for speed, low CPU overhead, and complete keyboard automation across HTML5 video players.</p>
     </div>
 
     <div class="grid-2" style="margin-top: 60px;">
-      <article class="card-glass feature-card fade-in" style="min-height: auto;">
+      <article class="card-glass feature-card" style="min-height: auto;">
         <div class="feature-icon-wrapper icon-accent">
           <svg viewBox="0 0 24 24"><path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
         </div>
         <h3>Circular Dial Popup Dashboard</h3>
-        <p>A minimalist design giving you instant access to adjustments. Get one-click speed resets, circular visual indicators, live active-video metrics (title, current duration, playback rate), and a rapid-step speed controller.</p>
+        <p>A minimalist design giving you instant access to adjustments from 0.25x to 10.0x. Get one-click speed resets, circular visual indicators, live active-video metrics (title, duration, playback rate), and quick preset buttons.</p>
       </article>
 
-      <article class="card-glass feature-card fade-in delay-1" style="min-height: auto;">
+      <article class="card-glass feature-card" style="min-height: auto;">
         <div class="feature-icon-wrapper icon-cyan">
           <svg viewBox="0 0 24 24"><path d="M19 10h-2V8h2v2zm-4 0h-2V8h2v2zm-4 0H9V8h2v2zm-4 0H5V8h2v2zm14 4h-2v-2h2v2zm-4 0h-2v-2h2v2zm-4 0H9v-2h2v2zm-4 0H5v-2h2v2zm14 4h-2v-2h2v2zm-4 0h-2v-2h2v2zm-8-2h6v2H7v-2zM3 4h18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v12h18V6H3z"/></svg>
         </div>
-        <h3>Fully Mapable Keyboard Hotkeys</h3>
-        <p>Take charge of your keyboard. Map keys to accelerate or decelerate speed, reset to normal, trigger custom speeds (e.g. 1.25x or 3x) or toggle floating widgets. The extension automatically ignores hotkeys when you type in comment/search fields.</p>
+        <h3>Fully Mappable Keyboard Hotkeys</h3>
+        <p>Map keys to accelerate or decelerate speed in 0.25x steps, reset to 1x, trigger custom preset speeds (1x, 2x, 3x, 4x, 5x, or 10x), or toggle floating widgets. Hotkeys automatically ignore typing inside comment and search fields.</p>
       </article>
     </div>
   </section>
@@ -87,12 +117,15 @@
     <div class="grid-2">
       <div class="fade-in">
         <span class="eyebrow">Smart Settings</span>
-        <h2>Domain & YouTube Channel Rules</h2>
-        <p style="margin-top: 16px; color: var(--muted); line-height: 1.6;">Configure default speeds to adapt based on what you are watching. Let the extension automatically remember the speed you left off at. You can set global rules, customize rules per website domain, or even configure specific memory speeds for different YouTube channels!</p>
-        <p style="margin-top: 16px; color: var(--muted); line-height: 1.6;">Access gating rule configuration allows you to choose to run the speed controller on all websites (universal default), run it only on allowed domains, or block it entirely on specific domains.</p>
+        <h2>Domain &amp; YouTube Channel Rules</h2>
+        <p style="margin-top: 16px; color: var(--muted); line-height: 1.6;">Configure default speeds to adapt based on what you are watching. Let the extension automatically remember your playback rate globally, customize rules per website domain, or save dedicated speeds for individual YouTube channels.</p>
+        <p style="margin-top: 16px; color: var(--muted); line-height: 1.6;">Access gating rules let you run the controller on all websites by default, restrict it strictly to an allowlist, or block specific domains with one click.</p>
       </div>
       <div class="hero-media fade-in delay-1">
-        <img src="assets/store/screenshot-03-rules-settings-1280x800.png" alt="Extension settings layout showing per-site domain configuration rules and access allowlists">
+        <picture>
+          <source srcset="assets/store/screenshot-03-rules-settings-1280x800.webp" type="image/webp">
+          <img src="assets/store/screenshot-03-rules-settings-1280x800.png" alt="Extension settings layout showing per-site domain configuration rules and access allowlists" width="1280" height="800" loading="lazy" decoding="async">
+        </picture>
       </div>
     </div>
   </section>
@@ -101,13 +134,16 @@
     <div class="grid-2" style="direction: rtl;">
       <!-- CSS detail: reset text direction inside columns so they align properly -->
       <div class="fade-in" style="direction: ltr;">
-        <span class="eyebrow">Gestures</span>
-        <h2>Mouse Wheel & Pinch Adjustments</h2>
-        <p style="margin-top: 16px; color: var(--muted); line-height: 1.6;">Hover your cursor anywhere over the active HTML5 player, hold <kbd>Ctrl</kbd>, and scroll your mouse wheel up or down to adjust the speed in 0.25x intervals. Supports pinch-to-zoom gestures on multi-touch trackpads, translating pinch-in and pinch-out to fluid playback speed increments.</p>
-        <p style="margin-top: 16px; color: var(--muted); line-height: 1.6;">Since the gesture boundaries are restricted strictly to the video DOM element, you can scroll the rest of the web page normally without interference.</p>
+        <span class="eyebrow">Instant Shortcuts</span>
+        <h2>Temporary 2x Boost &amp; Custom Speed Presets</h2>
+        <p style="margin-top: 16px; color: var(--muted); line-height: 1.6;">Press and hold <kbd>X</kbd> to temporarily jump to 2x playback speed while scanning slow intros or filler, then release the key to restore your exact prior speed immediately.</p>
+        <p style="margin-top: 16px; color: var(--muted); line-height: 1.6;">You can also assign custom keyboard shortcuts for instant 1x, 2x, 3x, 4x, 5x, and 10x presets in the Shortcut Manager—complete with real-time conflict detection.</p>
       </div>
       <div class="hero-media fade-in delay-1" style="direction: ltr;">
-        <img src="assets/store/screenshot-02-shortcuts-1280x800.png" alt="Keyboard shortcuts list with mouse scroll gestures configurations toggle">
+        <picture>
+          <source srcset="assets/store/screenshot-02-shortcuts-1280x800.webp" type="image/webp">
+          <img src="assets/store/screenshot-02-shortcuts-1280x800.png" alt="Keyboard shortcuts manager displaying speed step keys, boost mode, and preset bindings" width="1280" height="800" loading="lazy" decoding="async">
+        </picture>
       </div>
     </div>
   </section>
@@ -117,11 +153,14 @@
       <div class="fade-in">
         <span class="eyebrow">Private Analytics</span>
         <h2>Lightweight Local Insights</h2>
-        <p style="margin-top: 16px; color: var(--muted); line-height: 1.6;">See how much time you save by watching videos at accelerated rates. The dashboard keeps track of total watch time saved, daily usage history, session averages, and your most frequently used speed ranges.</p>
-        <p style="margin-top: 16px; color: var(--muted); line-height: 1.6;">All calculations are executed locally in the browser runtime and persisted in local extension storage. We never upload, sync, or sell your viewing data.</p>
+        <p style="margin-top: 16px; color: var(--muted); line-height: 1.6;">See how much time you save by watching videos at accelerated rates. The dashboard keeps track of total watch time saved, daily usage history, session averages, and your most frequently used speed.</p>
+        <p style="margin-top: 16px; color: var(--muted); line-height: 1.6;">All calculations execute locally in your browser and persist in local extension storage. We never upload, sync, or sell your viewing data.</p>
       </div>
       <div class="hero-media fade-in delay-1">
-        <img src="assets/store/screenshot-04-insights-1280x800.png" alt="Local insights dashboard representing analytics charts, time saved, and speed history stats">
+        <picture>
+          <source srcset="assets/store/screenshot-04-insights-1280x800.webp" type="image/webp">
+          <img src="assets/store/screenshot-04-insights-1280x800.png" alt="Local insights dashboard representing analytics metrics, time saved, and most used speed" width="1280" height="800" loading="lazy" decoding="async">
+        </picture>
       </div>
     </div>
   </section>
@@ -129,11 +168,14 @@
   <!-- FLOATING HUD / OVERLAY SECTION -->
   <section class="section fade-in" style="text-align: center;">
     <div class="panel-glass" style="max-width: 960px; margin: 0 auto; padding: 48px 24px;">
-      <span class="eyebrow">Fullscreen HUD</span>
-      <h2>Frosted Speed Overlay Toast</h2>
-      <p style="margin-top: 12px; color: var(--muted); max-width: 600px; margin-inline: auto;">Adjusting video speeds in fullscreen triggers a refined, non-obtrusive overlay toast directly in the player. The toast displays the speed value alongside a visual progress bar, quickly fading away after 1 second so you can focus on the video content.</p>
+      <span class="eyebrow">Fullscreen HUD &amp; Floating Widget</span>
+      <h2>Frosted Speed Overlay Toast &amp; Obstacle-Aware Widget</h2>
+      <p style="margin-top: 12px; color: var(--muted); max-width: 640px; margin-inline: auto;">Adjusting video speeds triggers a refined frosted-glass overlay toast directly over the player that fades away automatically, plus a compact floating widget that avoids player buttons on main videos and YouTube thumbnail previews.</p>
       <div class="hero-media" style="max-width: 700px; margin: 32px auto 0;">
-        <img src="assets/store/screenshot-05-overlay-1280x800.png" alt="HTML5 fullscreen video overlay speed dial pop-up representation">
+        <picture>
+          <source srcset="assets/store/screenshot-05-overlay-1280x800.webp" type="image/webp">
+          <img src="assets/store/screenshot-05-overlay-1280x800.png" alt="HTML5 fullscreen video overlay speed HUD pop-up on player" width="1280" height="800" loading="lazy" decoding="async">
+        </picture>
       </div>
     </div>
   </section>
@@ -141,7 +183,7 @@
   <!-- FEATURES CALL TO ACTION -->
   <section class="section fade-in" style="text-align: center; padding-bottom: 80px;">
     <h2>Ready to optimize your learning?</h2>
-    <p style="margin-top: 12px; color: var(--muted);">Experience all these features for free on Chrome and Firefox.</p>
+    <p style="margin-top: 12px; color: var(--muted);">Experience all these features free on Chrome, Edge, Brave, and Firefox. Explore our <a class="inline-link" href="youtube-speed-controller.html">YouTube 10x guide</a> or <a class="inline-link" href="online-course-video-speed.html">online course setup</a>.</p>
     <div class="cta-group" style="justify-content: center; margin-top: 24px;">
       <a href="https://chromewebstore.google.com/detail/universal-video-speed-con/gjinmpjidodkbcgooeldokolkgejcfcp" target="_blank" class="btn btn-primary" rel="noreferrer">Add to Chrome</a>
       <a href="https://addons.mozilla.org/en-US/firefox/addon/universal-video-speed-ctrl/" target="_blank" class="btn btn-secondary" rel="noreferrer">Get Firefox Add-on</a>
@@ -153,11 +195,11 @@
   <footer>
     <div class="footer-content">
       <div class="footer-brand-info">
-        <a class="logo notranslate" href="index.html" style="font-size: 1.1rem;">
-          <img src="assets/icons/icon-48.png" alt="Universal Video Speed Controller logo">
+        <a class="logo notranslate" href="./" style="font-size: 1.1rem;">
+          <img src="assets/icons/icon-48.png" alt="Universal Video Speed Controller logo" width="32" height="32" loading="lazy">
           <span>Universal Video Speed Controller</span>
         </a>
-        <p>A premium open-source browser extension designed to optimize video learning, lecture speed, and binge-watching on any HTML5 video player.</p>
+        <p data-i18n="footer.desc">A premium open-source browser extension designed to optimize video learning, lecture speed, and binge-watching on any HTML5 video player.</p>
       </div>
 
       <div class="footer-links-group">
@@ -166,13 +208,16 @@
           <ul>
             <li><a href="features.html" data-i18n="nav.features">Features</a></li>
             <li><a href="how-it-works.html" data-i18n="nav.howItWorks">How It Works</a></li>
-            <li><a href="changelog.html" data-i18n="footer.changelog">Changelog & Updates</a></li>
+            <li><a href="youtube-speed-controller.html">YouTube 10x Guide</a></li>
+            <li><a href="online-course-video-speed.html">Course &amp; LMS Guide</a></li>
+            <li><a href="changelog.html" data-i18n="footer.changelog">Changelog &amp; Updates</a></li>
           </ul>
         </div>
         <div class="footer-column">
           <h4 data-i18n="footer.resources">Resources</h4>
           <ul>
             <li><a href="faq.html" data-i18n="footer.faq">FAQ Help</a></li>
+            <li><a href="about.html" data-i18n="nav.about">About</a></li>
             <li><a href="contact.html" data-i18n="footer.contact">Contact Us</a></li>
             <li><a href="https://github.com/danishansari-dev/universal-video-speed-controller" target="_blank" rel="noreferrer" data-i18n="footer.github">GitHub Project</a></li>
           </ul>
@@ -181,15 +226,15 @@
           <h4 data-i18n="footer.legal">Legal</h4>
           <ul>
             <li><a href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a></li>
-            <li><a href="terms.html" data-i18n="footer.terms">Terms & Conditions</a></li>
+            <li><a href="terms.html" data-i18n="footer.terms">Terms &amp; Conditions</a></li>
           </ul>
         </div>
       </div>
     </div>
-    <p class="copyright" data-i18n="footer.copyright">&copy; 2026 Danish Ansari. Open source under the MIT License.</p>
+    <p class="copyright" data-i18n="footer.copyright">&copy; 2026 Mohammad Danish Ansari. Open source under the MIT License.</p>
   </footer>
 
-  <script src="i18n.js"></script>
-  <script src="script.js"></script>
+  <script src="i18n.js" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
