@@ -124,11 +124,11 @@ const popupMock = (variant = "control", style = "", className = "") => {
       </div>
     `,
     shortcuts: `
-      <div class="popup-list-head"><b>Shortcuts</b><span>Editable</span></div>
-      ${["Increase speed", "Decrease speed", "Reset speed", "Temporary boost", "Toggle overlay"].map((label, index) => `
+      <div class="popup-list-head"><b>Shortcuts</b><span>No conflicts</span></div>
+      ${["Increase speed", "Decrease speed", "Reset speed", "Temporary boost", "Toggle widget", "Toggle overlay"].map((label, index) => `
         <div class="popup-row">
           <span>${label}<small>Click keycap to edit</small></span>
-          <kbd>${["]", "[", "\\", "X", "Shift H"][index]}</kbd>
+          <kbd>${["]", "[", "\\", "X", "Shift S", "Shift H"][index]}</kbd>
         </div>
       `).join("")}
     `,
@@ -137,7 +137,7 @@ const popupMock = (variant = "control", style = "", className = "") => {
       <div class="popup-toggle-grid">
         ${[
           ["Floating widget", true],
-          ["Wheel / pinch", true],
+          ["Boost mode", true],
           ["Per website", true],
           ["Overlay", true],
           ["Per channel", false],
@@ -235,12 +235,12 @@ const sitePanel = (style = "") => `
 
 const settingsFocusPanel = (style = "") => `
   <div class="settings-focus-panel" style="${escapeAttr(style)}">
-    <div class="panel-title"><b>Smart Settings</b><span>Essential</span></div>
+    <div class="panel-title"><b>Smart Settings</b><span>Synced</span></div>
     ${[
-      ["Wheel / pinch", "Mouse wheel and pinch in / pinch out gesture"],
+      ["Floating widget", "Obstacle-avoiding player bar"],
+      ["Boost mode (Hold X)", "Instant 2x, restores on release"],
       ["Per website", "Remember domain speeds"],
-      ["Floating widget", "Inline video controls"],
-      ["Overlay", "Quiet speed feedback"],
+      ["Per channel", "YouTube channel memory"],
       ["Auto apply", "New players use saved speed"]
     ].map(([title, text]) => `
       <div class="setting-focus-row"><i></i><span>${title}<small>${text}</small></span></div>
@@ -1258,6 +1258,89 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
       .asset-overlay .video-toast span {
         font-size: 13px;
       }
+      .compare-grid {
+        position: absolute;
+        left: 72px;
+        right: 72px;
+        top: 232px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .compare-card {
+        padding: 28px;
+        border-radius: 24px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        box-shadow: 0 22px 48px rgba(0, 0, 0, .3);
+      }
+      .compare-card.after {
+        border-color: rgba(255, 49, 90, .38);
+        background:
+          radial-gradient(circle at 100% 0%, rgba(255, 49, 90, .14), transparent 55%),
+          var(--panel-strong);
+      }
+      .compare-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      .compare-head b {
+        font-size: 22px;
+        font-weight: 760;
+      }
+      .compare-head span {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, .08);
+        color: var(--muted);
+      }
+      .compare-card.after .compare-head span {
+        background: rgba(53, 217, 157, .16);
+        color: var(--green);
+      }
+      .compare-list {
+        display: grid;
+        gap: 14px;
+      }
+      .compare-item {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        align-items: start;
+        gap: 14px;
+        padding: 16px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, .045);
+      }
+      .compare-badge {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        font-size: 14px;
+        font-weight: 800;
+        background: rgba(255, 255, 255, .09);
+        color: var(--muted);
+      }
+      .compare-card.after .compare-badge {
+        background: rgba(255, 49, 90, .2);
+        color: var(--accent);
+      }
+      .compare-item strong {
+        display: block;
+        font-size: 18px;
+        font-weight: 720;
+      }
+      .compare-item p {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.35;
+      }
     </style>
   </head>
   <body>
@@ -1301,7 +1384,7 @@ const assets = [
     out: path.join("assets", "store", "promo-440x280.png"),
     body: `
       ${brandBlock("small", "Universal Speed")}
-      <h1>Speed control<br>for every video</h1>
+      <h1>Break the 2x<br>speed limit</h1>
       ${browserMock({ style: "right:-150px;top:46px;width:318px;height:212px;", className: "no-sidebar", sidebar: false })}
       ${compactControl("right:16px;top:58px;")}
     `
@@ -1313,14 +1396,14 @@ const assets = [
     out: path.join("assets", "store", "promo-1400x560.png"),
     body: `
       ${brandBlock()}
-      <h1>Speed control for every input</h1>
-      <p class="subcopy">Popup presets, shortcuts, mouse wheel, and pinch in / pinch out.</p>
-      ${browserMock({ style: "right:118px;top:62px;width:600px;height:406px;" })}
+      <h1 style="top:164px;font-size:52px;width:540px;">Break the 2x limit</h1>
+      <p class="subcopy" style="top:234px;width:520px;">0.25x to 10x on any HTML5 video. Instant hotkeys, Hold X boost, and per-site memory.</p>
+      ${browserMock({ style: "right:138px;top:62px;width:580px;height:406px;", className: "no-sidebar", sidebar: false })}
       ${popupMock("control", "right:76px;top:42px;width:332px;")}
       <div class="feature-rail three" style="left:76px;bottom:32px;width:674px;">
-        ${featureCard({ title: "Keyboard", text: "Editable speed steps", key: "] / [", tone: "violet" })}
-        ${featureCard({ title: "Mouse wheel", text: "Control while hovering", tone: "cyan" })}
-        ${featureCard({ title: "Pinch in / out", text: "Pinch in / pinch out", tone: "green" })}
+        ${featureCard({ title: "0.25x to 10x", text: "Bypass 2x player caps", tone: "violet" })}
+        ${featureCard({ title: "Hold X boost", text: "2x while held, auto-restore", tone: "cyan" })}
+        ${featureCard({ title: "Auto memory", text: "Per-site & channel rules", tone: "green" })}
       </div>
     `
   },
@@ -1331,15 +1414,15 @@ const assets = [
     out: path.join("assets", "store", "promo-1280x800.png"),
     body: `
       ${brandBlock()}
-      <h1>Universal speed control for any video</h1>
-      <p class="subcopy">Shortcuts, gestures, smart rules,<br>and fullscreen feedback.</p>
-      ${browserMock({ style: "right:102px;top:116px;width:616px;height:424px;" })}
+      <h1 style="width:500px;font-size:54px;">Break the 2x limit on any video</h1>
+      <p class="subcopy" style="width:490px;">0.25x to 10x control with instant hotkeys,<br>auto site memory, and a zero-clutter HUD.</p>
+      ${browserMock({ style: "right:98px;top:116px;width:580px;height:424px;", className: "no-sidebar", sidebar: false })}
       ${popupMock("control", "right:78px;top:96px;width:350px;")}
       <div class="feature-rail" style="left:72px;right:72px;bottom:64px;">
-        ${featureCard({ title: "0.25x to 10x", text: "Fine-grained speed range" })}
-        ${featureCard({ title: "Pinch gesture", text: "Pinch in / pinch out", tone: "green" })}
-        ${featureCard({ title: "Site memory", text: "Rules per domain", tone: "cyan" })}
-        ${featureCard({ title: "Local insights", text: "Private usage stats", tone: "violet" })}
+        ${featureCard({ title: "0.25x to 10x", text: "Override native 2x caps" })}
+        ${featureCard({ title: "Hold X boost", text: "Speed up & auto-restore", tone: "green" })}
+        ${featureCard({ title: "Site memory", text: "Per-site & YouTube channel", tone: "cyan" })}
+        ${featureCard({ title: "100% private", text: "Local insights, zero tracking", tone: "violet" })}
       </div>
     `
   },
@@ -1350,14 +1433,14 @@ const assets = [
     out: path.join("assets", "store", "screenshot-01-control-1280x800.png"),
     body: `
       <div class="section-title" style="left:72px;top:78px;width:620px;">
-        <h1>Precise speed control</h1>
-        <p>Jump between presets, nudge by 0.25x, and see the active speed instantly.</p>
+        <h1>Bypass the 2x playback cap</h1>
+        <p>Most players stop at 2x. Jump from 0.25x to 10x with 0.25x precision on any HTML5 video.</p>
       </div>
       ${browserMock({ style: "left:72px;top:304px;width:642px;height:346px;" })}
       ${popupMock("control", "right:92px;top:118px;width:342px;")}
       <div class="feature-rail three" style="left:120px;bottom:56px;width:714px;">
-        ${featureCard({ title: "Active speed", text: "3x selected" })}
-        ${featureCard({ title: "Domain memory", text: "video.example", tone: "cyan" })}
+        ${featureCard({ title: "Override native", text: "Beats YouTube 2x cap" })}
+        ${featureCard({ title: "Domain memory", text: "Saved for video.example", tone: "cyan" })}
         ${featureCard({ title: "Fast presets", text: "0.25x through 10x", tone: "green" })}
       </div>
     `
@@ -1370,14 +1453,14 @@ const assets = [
     body: `
       ${shortcutPanel("left:80px;top:112px;width:430px;height:566px;")}
       <div class="section-title" style="left:580px;top:108px;width:560px;">
-        <h1>Speed control for every input</h1>
-        <p>Choose the fastest control method for the way you are watching.</p>
+        <h1>Zero-friction keyboard control</h1>
+        <p>Stop digging into player menus. Control speed mid-video without breaking focus.</p>
       </div>
-      <div class="feature-rail" style="left:580px;top:304px;width:560px;grid-template-columns:1fr;gap:14px;">
-        ${featureCard({ title: "Keyboard speed steps", text: "Increase or decrease by 0.25x", key: "] / [", tone: "violet" })}
-        ${featureCard({ title: "Hold X temporary boost", text: "Release to restore the previous speed", key: "X" })}
-        ${featureCard({ title: "Ctrl + mouse wheel", text: "Scroll over the player to change speed", tone: "cyan" })}
-        ${featureCard({ title: "Pinch in / pinch out gesture", text: "Adjust speed on supported touchpads", tone: "green" })}
+      <div class="feature-rail" style="left:580px;top:330px;width:560px;grid-template-columns:1fr;gap:12px;">
+        ${featureCard({ title: "Step speed up or down", text: "Adjust by 0.25x anytime without clicking", key: "] / [", tone: "violet" })}
+        ${featureCard({ title: "Hold X temporary boost", text: "Accelerate to 2x while held, restore on release", key: "X" })}
+        ${featureCard({ title: "Instant 1x reset", text: "Snap back to normal playback in one keystroke", key: "\\", tone: "cyan" })}
+        ${featureCard({ title: "Custom 1x–10x preset hotkeys", text: "Bind favorite speeds with live conflict detection", key: "1x–10x", tone: "green" })}
       </div>
     `
   },
@@ -1388,15 +1471,15 @@ const assets = [
     out: path.join("assets", "store", "screenshot-03-rules-settings-1280x800.png"),
     body: `
       <div class="section-title" style="left:72px;top:72px;width:990px;">
-        <h1>Rules without clutter</h1>
-        <p>Keep preferred speeds where they belong: globally, per website, or per channel.</p>
+        <h1>Never set your speed twice</h1>
+        <p>Players reset speed on every new tab. Save rules globally, per website, or per YouTube channel.</p>
       </div>
       ${sitePanel("left:88px;top:238px;width:386px;height:410px;")}
       ${settingsFocusPanel("left:510px;top:214px;width:396px;height:464px;")}
       <div class="feature-rail" style="right:84px;top:246px;width:300px;grid-template-columns:1fr;gap:20px;">
         ${featureCard({ title: "Per website", text: "Speed memory per domain" })}
         ${featureCard({ title: "Per channel", text: "YouTube channel memory", tone: "violet" })}
-        ${featureCard({ title: "Auto apply", text: "New players use saved speed", tone: "green" })}
+        ${featureCard({ title: "Allow / Blocklist", text: "Choose where it runs", tone: "green" })}
       </div>
     `
   },
@@ -1407,14 +1490,14 @@ const assets = [
     out: path.join("assets", "store", "screenshot-04-insights-1280x800.png"),
     body: `
       <div class="section-title" style="left:72px;top:76px;width:620px;">
-        <h1 style="font-size:52px;">Understand your saved time</h1>
-        <p>Local analytics make every saved minute visible.</p>
+        <h1 style="font-size:52px;">See every hour you save</h1>
+        <p>Track time saved and favorite speeds—100% offline in your browser.</p>
       </div>
       ${analyticsDashboard("left:72px;top:286px;width:704px;height:452px;")}
       ${popupMock("insights", "right:92px;top:122px;width:348px;")}
       <div class="feature-rail" style="right:92px;bottom:76px;width:348px;grid-template-columns:1fr;gap:14px;">
-        ${featureCard({ title: "Private by design", text: "Stored locally in Chrome", tone: "green" })}
-        ${featureCard({ title: "Speed distribution", text: "Know which rates you use", tone: "cyan" })}
+        ${featureCard({ title: "100% private & offline", text: "Zero telemetry or accounts", tone: "green" })}
+        ${featureCard({ title: "Speed distribution", text: "Know which rates save most", tone: "cyan" })}
       </div>
     `
   },
@@ -1424,12 +1507,44 @@ const assets = [
     height: 800,
     out: path.join("assets", "store", "screenshot-05-overlay-1280x800.png"),
     body: `
-      <div class="section-title" style="left:72px;top:70px;width:610px;">
-        <h1 style="font-size:52px;">Floating speed overlay</h1>
-        <p style="font-size:23px;">Visible feedback without leaving fullscreen.</p>
+      <div class="section-title" style="left:72px;top:68px;width:960px;">
+        <h1 style="font-size:52px;">Smart HUD &amp; clean widget</h1>
+        <p style="font-size:23px;">Fullscreen speed toast plus a widget that never blocks captions or buttons.</p>
       </div>
-      ${browserMock({ style: "left:72px;top:218px;width:1136px;height:500px;", className: "no-sidebar", sidebar: false, overlay: true, inline: false })}
-      ${popupMock("control", "right:112px;top:264px;width:292px;")}
+      ${browserMock({ style: "left:72px;top:228px;width:1136px;height:496px;", className: "no-sidebar", sidebar: false, overlay: true, inline: false })}
+      ${popupMock("control", "right:112px;top:270px;width:292px;")}
+    `
+  },
+  {
+    id: "why-install",
+    width: 1280,
+    height: 800,
+    out: path.join("assets", "store", "screenshot-06-why-install-1280x800.png"),
+    body: `
+      <div class="section-title" style="left:72px;top:70px;width:960px;">
+        <h1 style="font-size:52px;">Built to fix video playback friction</h1>
+        <p style="font-size:23px;">Every annoying player limit solved in one lightweight extension.</p>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-card">
+          <div class="compare-head"><b>Default Video Players</b><span>The Problem</span></div>
+          <div class="compare-list">
+            <div class="compare-item"><div class="compare-badge">✕</div><div><strong>Capped at 2x speed</strong><p>YouTube, Coursera &amp; lecture players block 2.5x–10x.</p></div></div>
+            <div class="compare-item"><div class="compare-badge">✕</div><div><strong>Resets on every video</strong><p>Speed snaps back to 1x whenever you open a new tab.</p></div></div>
+            <div class="compare-item"><div class="compare-badge">✕</div><div><strong>Slow menu clicking</strong><p>Digging into settings gear menus breaks your focus.</p></div></div>
+            <div class="compare-item"><div class="compare-badge">✕</div><div><strong>Cluttered overlays</strong><p>Bad widgets cover subtitles, mute buttons, and badges.</p></div></div>
+          </div>
+        </div>
+        <div class="compare-card after">
+          <div class="compare-head"><b>Universal Speed Controller</b><span>Solved</span></div>
+          <div class="compare-list">
+            <div class="compare-item"><div class="compare-badge">✓</div><div><strong>0.25x to 10x unlocked</strong><p>Override native player limits or sync cleanly on any site.</p></div></div>
+            <div class="compare-item"><div class="compare-badge">✓</div><div><strong>Per-site &amp; channel memory</strong><p>Auto-applies your exact speed on every return visit.</p></div></div>
+            <div class="compare-item"><div class="compare-badge">✓</div><div><strong>Hold X boost &amp; hotkeys</strong><p>], [, \\, Hold X boost, and custom 1x–10x preset keys.</p></div></div>
+            <div class="compare-item"><div class="compare-badge">✓</div><div><strong>Obstacle-free HUD &amp; 100% local</strong><p>Auto-avoids captions/UI and tracks saved hours offline.</p></div></div>
+          </div>
+        </div>
+      </div>
     `
   }
 ];
