@@ -42,6 +42,12 @@ function initThemeToggle() {
  * @returns {void}
  */
 function initScrollAnimations() {
+  const elements = document.querySelectorAll('.fade-in');
+  if (!('IntersectionObserver' in window)) {
+    elements.forEach(element => element.classList.add('visible'));
+    return;
+  }
+
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -55,7 +61,7 @@ function initScrollAnimations() {
     rootMargin: '0px 0px -30px 0px'
   });
 
-  document.querySelectorAll('.fade-in').forEach(element => {
+  elements.forEach(element => {
     observer.observe(element);
   });
 }
@@ -68,15 +74,21 @@ function initFAQAccordion() {
   const faqItems = document.querySelectorAll('.faq-item');
   faqItems.forEach(item => {
     const question = item.querySelector('.faq-question');
+    if (!question) return;
+    question.setAttribute('aria-expanded', item.classList.contains('open') ? 'true' : 'false');
     question.addEventListener('click', () => {
       const isOpen = item.classList.contains('open');
       
       // Close other open accordion items
       faqItems.forEach(other => {
-        if (other !== item) other.classList.remove('open');
+        if (other !== item) {
+          other.classList.remove('open');
+          other.querySelector('.faq-question')?.setAttribute('aria-expanded', 'false');
+        }
       });
 
       item.classList.toggle('open', !isOpen);
+      question.setAttribute('aria-expanded', String(!isOpen));
     });
   });
 }
@@ -198,14 +210,4 @@ function initInteractiveSandbox() {
       setSpeed(normalSpeedBeforeBoost);
     }
   });
-
-  // Mouse Wheel Gesture Control (Ctrl + scroll wheels) over video
-  video.addEventListener('wheel', (e) => {
-    if (e.ctrlKey) {
-      // Why this exists: Override native page zooming when hover scrolling over video
-      e.preventDefault();
-      const change = e.deltaY < 0 ? 0.25 : -0.25;
-      setSpeed(video.playbackRate + change);
-    }
-  }, { passive: false });
 }
