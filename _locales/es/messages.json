@@ -4,7 +4,7 @@
     "description": "The name of the extension."
   },
   "extDescription": {
-    "message": "Controles de velocidad de reproducción para videos HTML5 en cualquier sitio: atajos, widget flotante, menú emergente y memoria por sitio.",
+    "message": "Velocidad para videos HTML5 (0.25x–10x) en cualquier sitio: supera el límite 2x con atajos, widget flotante y memoria por sitio.",
     "description": "The description of the extension."
   },
   "actionTitle": {
