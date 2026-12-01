@@ -4,7 +4,7 @@
     "description": "The name of the extension."
   },
   "extDescription": {
-    "message": "Wiedergabegeschwindigkeit-Steuerung für HTML5-Videos auf jeder Website - Tastenkombinationen, schwebendes Widget, Popup und seitenbezogener Speicher.",
+    "message": "HTML5-Videos auf jeder Website von 0.25x–10x steuern: 2x-Limit umgehen mit Hotkeys, Hold-X-Boost, Widget & Seiten-Speicher.",
     "description": "The description of the extension."
   },
   "actionTitle": {
