@@ -3,23 +3,82 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>How It Works - Universal Video Speed Controller</title>
-  <meta name="description" content="Quick start guide: install from the Chrome Web Store, pin the extension, learn default keyboard hotkeys, and load developer unpacked builds locally.">
+  <title>How It Works: Setup &amp; Hotkeys Guide | Video Speed Control</title>
+  <meta name="description" content="Install Universal Video Speed Controller on Chrome or Firefox in seconds. Learn default shortcuts ([, ], \, Hold X), popup controls, and unpacked setup.">
+  <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://danishansari-dev.github.io/universal-video-speed-controller/how-it-works.html" />
-  
+
   <!-- Open Graph / Facebook SEO -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://danishansari-dev.github.io/universal-video-speed-controller/how-it-works.html">
-  <meta property="og:title" content="How It Works - Universal Video Speed Controller">
-  <meta property="og:description" content="Quick start guide: install from the Chrome Web Store, pin the extension, learn default keyboard hotkeys, and load developer unpacked builds locally.">
+  <meta property="og:title" content="How It Works: Setup &amp; Hotkeys Guide | Video Speed Control">
+  <meta property="og:description" content="Install Universal Video Speed Controller on Chrome or Firefox in seconds. Learn default shortcuts ([, ], \, Hold X), popup controls, and unpacked setup.">
   <meta property="og:image" content="https://danishansari-dev.github.io/universal-video-speed-controller/assets/store/promo-1280x800.png">
 
   <!-- Twitter Card SEO -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://danishansari-dev.github.io/universal-video-speed-controller/how-it-works.html">
-  <meta name="twitter:title" content="How It Works - Universal Video Speed Controller">
-  <meta name="twitter:description" content="Quick start guide: install from the Chrome Web Store, pin the extension, learn default keyboard hotkeys, and load developer unpacked builds locally.">
+  <meta name="twitter:title" content="How It Works: Setup &amp; Hotkeys Guide | Video Speed Control">
+  <meta name="twitter:description" content="Install Universal Video Speed Controller on Chrome or Firefox in seconds. Learn default shortcuts ([, ], \, Hold X), popup controls, and unpacked setup.">
   <meta name="twitter:image" content="https://danishansari-dev.github.io/universal-video-speed-controller/assets/store/promo-1280x800.png">
+
+  <!-- Why this exists:
+     Breadcrumb and HowTo structured data for setup tutorial rich understanding. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://danishansari-dev.github.io/universal-video-speed-controller/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How It Works",
+            "item": "https://danishansari-dev.github.io/universal-video-speed-controller/how-it-works.html"
+          }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to Install and Use Universal Video Speed Controller",
+        "description": "Set up Universal Video Speed Controller on Chrome or Firefox and adjust HTML5 video speeds with keyboard shortcuts.",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Install the browser extension",
+            "text": "Add Universal Video Speed Controller from the Chrome Web Store or Firefox Add-ons."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Pin the extension to your toolbar",
+            "text": "Open the browser extensions puzzle menu and pin Universal Video Speed Controller for quick dashboard access."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Play any HTML5 video",
+            "text": "Open a video on YouTube, a course platform, or any webpage, then adjust speed using the floating widget or hotkeys (], [, \\, Hold X)."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 4,
+            "name": "Customize shortcuts and site rules",
+            "text": "Click the pinned toolbar icon to configure preset hotkeys, startup speed, and per-domain or per-channel rules."
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,8 +90,8 @@
 
   <!-- NAVBAR -->
   <nav class="navbar">
-    <a class="logo notranslate" href="index.html" aria-label="Universal Video Speed Controller Home">
-      <img src="assets/icons/icon-128.png" alt="Universal Video Speed Controller logo">
+    <a class="logo notranslate" href="./" aria-label="Universal Video Speed Controller Home">
+      <img src="assets/icons/icon-128.png" alt="Universal Video Speed Controller logo" width="32" height="32">
       <span>Universal Video Speed Controller</span>
     </a>
     <div class="nav-links">
@@ -43,49 +102,55 @@
       <a href="changelog.html" data-i18n="nav.updates">Updates</a>
     </div>
     <div class="nav-actions">
-      <button type="button" class="lang-btn notranslate" aria-label="Change Language" title="Change Language">
-        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        <span class="lang-btn-code">EN</span>
-      </button>
       <button class="theme-btn" aria-label="Toggle theme" title="Toggle Light/Dark Mode">
         <svg class="moon-icon" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393.007a7.5 7.5 0 0 0 7.92 12.446A9 9 0 1 1 12 3zm0 2a7 7 0 1 0 5.002 11.895A9.5 9.5 0 0 1 12.5 5.005c-.167-.003-.334-.005-.5-.005z"/></svg>
         <svg class="sun-icon" viewBox="0 0 24 24"><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12zm0-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.515 4.929l1.414-1.414 2.122 2.122-1.414 1.414-2.122-2.122zM16.95 18.364l1.414-1.414 2.122 2.122-1.414 1.414-2.122-2.122zM1 11h3v2H1v-2zm19 0h3v2h-3v-2zM3.515 19.071l2.122-2.122 1.414 1.414-2.122 2.122-1.414-1.414zm13.435-14.14l2.122-2.122 1.414 1.414-2.122 2.122-1.414-1.414z"/></svg>
       </button>
       <a href="https://chromewebstore.google.com/detail/universal-video-speed-con/gjinmpjidodkbcgooeldokolkgejcfcp" target="_blank" class="nav-btn" rel="noreferrer" data-i18n="nav.install">Install Extension</a>
+      <button type="button" class="lang-btn notranslate" aria-label="Change Language" title="Change Language">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span class="lang-btn-code">English</span>
+        <svg class="lang-chevron" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
     </div>
   </nav>
 
   <!-- ONBOARDING TIMELINE -->
   <section class="section" style="padding-top: 140px;">
+    <nav class="breadcrumbs center" aria-label="Breadcrumb">
+      <a href="./">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">How It Works</span>
+    </nav>
     <div class="section-header center">
       <span class="eyebrow">Get Started</span>
       <h1>How It Works in 4 Quick Steps</h1>
-      <p>Configure the extension and speed up videos across the web in less than a minute.</p>
+      <p>Configure the extension and speed up videos across Chrome, Edge, Brave, Opera, and Firefox in under a minute.</p>
     </div>
 
     <div class="grid-4" style="margin-top: 48px;">
-      <article class="card-glass usecase-card fade-in" style="padding: 24px;">
+      <article class="card-glass usecase-card" style="padding: 24px;">
         <span class="eyebrow" style="color: var(--accent);">01</span>
         <h3 style="font-size: 1.15rem; margin-top: 8px;">Install</h3>
-        <p style="font-size: 0.9rem; margin-top: 8px;">Add the extension to Chrome by clicking the install CTA from the Chrome Web Store.</p>
+        <p style="font-size: 0.9rem; margin-top: 8px;">Add the extension from the Chrome Web Store or Firefox Add-ons in one click.</p>
       </article>
 
-      <article class="card-glass usecase-card fade-in delay-1" style="padding: 24px;">
+      <article class="card-glass usecase-card" style="padding: 24px;">
         <span class="eyebrow" style="color: var(--cyan);">02</span>
         <h3 style="font-size: 1.15rem; margin-top: 8px;">Pin Extension</h3>
         <p style="font-size: 0.9rem; margin-top: 8px;">Click the extensions puzzle icon in your toolbar, then click the pin icon next to our logo.</p>
       </article>
 
-      <article class="card-glass usecase-card fade-in delay-2" style="padding: 24px;">
+      <article class="card-glass usecase-card" style="padding: 24px;">
         <span class="eyebrow" style="color: var(--green);">03</span>
         <h3 style="font-size: 1.15rem; margin-top: 8px;">Play a Video</h3>
-        <p style="font-size: 0.9rem; margin-top: 8px;">Open any HTML5 video player (like YouTube). Hover to reveal the speed widget or use hotkeys.</p>
+        <p style="font-size: 0.9rem; margin-top: 8px;">Open any HTML5 video player (like YouTube or a lecture portal). Hover for the widget or press <kbd>]</kbd> / <kbd>[</kbd>.</p>
       </article>
 
-      <article class="card-glass usecase-card fade-in delay-3" style="padding: 24px;">
+      <article class="card-glass usecase-card" style="padding: 24px;">
         <span class="eyebrow" style="color: var(--violet);">04</span>
         <h3 style="font-size: 1.15rem; margin-top: 8px;">Customize</h3>
-        <p style="font-size: 0.9rem; margin-top: 8px;">Click the pinned icon to customize shortcuts, domains list rules, or toggle mouse gestures.</p>
+        <p style="font-size: 0.9rem; margin-top: 8px;">Click the pinned icon to map preset keys, set startup speeds, or configure per-site memory rules.</p>
       </article>
     </div>
   </section>
@@ -94,8 +159,8 @@
   <section class="section fade-in">
     <div class="section-header">
       <span class="eyebrow">Controls Reference</span>
-      <h2>Default Key Bindings & Actions</h2>
-      <p>Configure these defaults from the extension dashboard popup at any time.</p>
+      <h2>Default Key Bindings &amp; Actions</h2>
+      <p>Customize every binding from the Shortcuts tab in the extension dashboard popup at any time.</p>
     </div>
 
     <div class="comparison-table-wrapper" style="max-width: 900px; margin: 0 auto;">
@@ -109,14 +174,14 @@
         </thead>
         <tbody>
           <tr>
-            <td><kbd>]</kbd> or <kbd>Shift</kbd> + <kbd>.</kbd></td>
+            <td><kbd>]</kbd></td>
             <td>Speed Up</td>
-            <td>Increases speed rate by 0.25x steps (up to 10x).</td>
+            <td>Increases playback speed rate by 0.25x steps (up to 10.0x).</td>
           </tr>
           <tr>
-            <td><kbd>[</kbd> or <kbd>Shift</kbd> + <kbd>,</kbd></td>
+            <td><kbd>[</kbd></td>
             <td>Slow Down</td>
-            <td>Decreases speed rate by 0.25x steps (down to 0.25x).</td>
+            <td>Decreases playback speed rate by 0.25x steps (down to 0.25x).</td>
           </tr>
           <tr>
             <td><kbd>\</kbd></td>
@@ -126,27 +191,22 @@
           <tr>
             <td>Hold <kbd>X</kbd></td>
             <td>Temporary Boost Mode</td>
-            <td>Speeds up video to 2x (customizable) while pressed, returns on release.</td>
+            <td>Boosts video speed to 2x while pressed and returns to your previous speed on release.</td>
           </tr>
           <tr>
             <td><kbd>Shift</kbd> + <kbd>S</kbd></td>
             <td>Toggle Widget</td>
-            <td>Hides or reveals the floating controls widget overlay on video.</td>
+            <td>Hides or reveals the floating speed controls widget on the video player.</td>
           </tr>
           <tr>
             <td><kbd>Shift</kbd> + <kbd>H</kbd></td>
             <td>Toggle Overlay HUD</td>
-            <td>Toggles the fullscreen visual overlay speed toast notifications.</td>
+            <td>Toggles the center frosted visual speed toast notifications.</td>
           </tr>
           <tr>
-            <td><kbd>Ctrl</kbd> + Mouse Scroll wheel</td>
-            <td>Wheel Speed Control</td>
-            <td>Scroll over player boundaries while holding Ctrl to adjust rate.</td>
-          </tr>
-          <tr>
-            <td>Pinch In / Pinch Out</td>
-            <td>Touchpad Gestures</td>
-            <td>Pinch gestures on supported touchpads adjust speed rates dynamically.</td>
+            <td>Custom Keys (Unmapped)</td>
+            <td>Instant Presets (1x, 2x, 3x, 4x, 5x, 10x)</td>
+            <td>Assign your own keyboard shortcuts in the Shortcuts tab to jump straight to preset speeds.</td>
           </tr>
         </tbody>
       </table>
@@ -157,13 +217,13 @@
   <section class="section fade-in">
     <div class="panel-glass" style="max-width: 900px; margin: 0 auto; padding: 36px;">
       <h2>Developer Onboarding: Unpacked Installation</h2>
-      <p style="margin-top: 12px; color: var(--muted); line-height: 1.6;">If you want to build custom features or run the extension locally from the source files, follow these steps:</p>
-      
+      <p style="margin-top: 12px; color: var(--muted); line-height: 1.6;">If you want to inspect the source code or load the extension locally from GitHub, follow these steps:</p>
+
       <ol style="margin-top: 24px; padding-left: 24px; color: var(--muted); line-height: 1.8;">
         <li>Download or clone the source files from our <a href="https://github.com/danishansari-dev/universal-video-speed-controller" target="_blank" style="color: var(--accent); font-weight: 600;" rel="noreferrer">GitHub Repository</a>.</li>
         <li>Launch Chrome and navigate to the extension panel: <code>chrome://extensions</code>.</li>
         <li>Enable <strong>Developer Mode</strong> using the toggle switch located in the upper right-hand corner.</li>
-        <li>Click the <strong>Load Unpacked</strong> button and select the root directory containing the project folder.</li>
+        <li>Click the <strong>Load Unpacked</strong> button and select the root directory containing <code>manifest.json</code>.</li>
         <li>Open any page with an HTML5 video player to run and test the unpacked extension.</li>
       </ol>
     </div>
@@ -172,7 +232,7 @@
   <!-- HOW IT WORKS CALL TO ACTION -->
   <section class="section fade-in" style="text-align: center; padding-bottom: 80px;">
     <h2>Take control of video playback speed</h2>
-    <p style="margin-top: 12px; color: var(--muted);">Available free on Chrome, Brave, Edge, Opera, and Firefox.</p>
+    <p style="margin-top: 12px; color: var(--muted);">Available free on Chrome, Brave, Edge, Opera, and Firefox. Read our <a class="inline-link" href="youtube-speed-controller.html">YouTube 10x guide</a> or <a class="inline-link" href="faq.html">FAQ</a>.</p>
     <div class="cta-group" style="justify-content: center; margin-top: 24px;">
       <a href="https://chromewebstore.google.com/detail/universal-video-speed-con/gjinmpjidodkbcgooeldokolkgejcfcp" target="_blank" class="btn btn-primary" rel="noreferrer">Install Extension</a>
       <a href="https://addons.mozilla.org/en-US/firefox/addon/universal-video-speed-ctrl/" target="_blank" class="btn btn-secondary" rel="noreferrer">Get Firefox Add-on</a>
@@ -184,11 +244,11 @@
   <footer>
     <div class="footer-content">
       <div class="footer-brand-info">
-        <a class="logo notranslate" href="index.html" style="font-size: 1.1rem;">
-          <img src="assets/icons/icon-48.png" alt="Universal Video Speed Controller logo">
+        <a class="logo notranslate" href="./" style="font-size: 1.1rem;">
+          <img src="assets/icons/icon-48.png" alt="Universal Video Speed Controller logo" width="32" height="32" loading="lazy">
           <span>Universal Video Speed Controller</span>
         </a>
-        <p>A premium open-source browser extension designed to optimize video learning, lecture speed, and binge-watching on any HTML5 video player.</p>
+        <p data-i18n="footer.desc">A premium open-source browser extension designed to optimize video learning, lecture speed, and binge-watching on any HTML5 video player.</p>
       </div>
 
       <div class="footer-links-group">
@@ -197,13 +257,16 @@
           <ul>
             <li><a href="features.html" data-i18n="nav.features">Features</a></li>
             <li><a href="how-it-works.html" data-i18n="nav.howItWorks">How It Works</a></li>
-            <li><a href="changelog.html" data-i18n="footer.changelog">Changelog & Updates</a></li>
+            <li><a href="youtube-speed-controller.html">YouTube 10x Guide</a></li>
+            <li><a href="online-course-video-speed.html">Course &amp; LMS Guide</a></li>
+            <li><a href="changelog.html" data-i18n="footer.changelog">Changelog &amp; Updates</a></li>
           </ul>
         </div>
         <div class="footer-column">
           <h4 data-i18n="footer.resources">Resources</h4>
           <ul>
             <li><a href="faq.html" data-i18n="footer.faq">FAQ Help</a></li>
+            <li><a href="about.html" data-i18n="nav.about">About</a></li>
             <li><a href="contact.html" data-i18n="footer.contact">Contact Us</a></li>
             <li><a href="https://github.com/danishansari-dev/universal-video-speed-controller" target="_blank" rel="noreferrer" data-i18n="footer.github">GitHub Project</a></li>
           </ul>
@@ -212,15 +275,15 @@
           <h4 data-i18n="footer.legal">Legal</h4>
           <ul>
             <li><a href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a></li>
-            <li><a href="terms.html" data-i18n="footer.terms">Terms & Conditions</a></li>
+            <li><a href="terms.html" data-i18n="footer.terms">Terms &amp; Conditions</a></li>
           </ul>
         </div>
       </div>
     </div>
-    <p class="copyright" data-i18n="footer.copyright">&copy; 2026 Danish Ansari. Open source under the MIT License.</p>
+    <p class="copyright" data-i18n="footer.copyright">&copy; 2026 Mohammad Danish Ansari. Open source under the MIT License.</p>
   </footer>
 
-  <script src="i18n.js"></script>
-  <script src="script.js"></script>
+  <script src="i18n.js" defer></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
