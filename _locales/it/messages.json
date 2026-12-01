@@ -4,7 +4,7 @@
     "description": "The name of the extension."
   },
   "extDescription": {
-    "message": "Controlli della velocità di riproduzione per video HTML5 su qualsiasi sito web: scorciatoie, widget mobile, popup e memoria specifica per sito.",
+    "message": "Velocità video HTML5 da 0.25x a 10x su ogni sito. Supera il limite 2x con tasti rapidi, boost X, widget mobile e memoria per sito.",
     "description": "The description of the extension."
   },
   "actionTitle": {
