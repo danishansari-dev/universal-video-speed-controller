@@ -1,11 +1,14 @@
 # Universal Video Speed Controller
 
-[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-v0.3.0-blue.svg?logo=google-chrome&logoColor=white)](https://chromewebstore.google.com/detail/universal-video-speed-con/gjinmpjidodkbcgooeldokolkgejcfcp)
-[![Mozilla Add-on](https://img.shields.io/badge/Firefox_Add--on-v0.3.0-orange.svg?logo=firefox-browser&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/universal-video-speed-ctrl/)
+[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-v0.3.1-blue.svg?logo=google-chrome&logoColor=white)](https://chromewebstore.google.com/detail/universal-video-speed-con/gjinmpjidodkbcgooeldokolkgejcfcp)
+[![Mozilla Add-on](https://img.shields.io/badge/Firefox_Add--on-v0.3.1-orange.svg?logo=firefox-browser&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/universal-video-speed-ctrl/)
+[![Website](https://img.shields.io/badge/Website-Live_Demo_%26_Docs-ff315a.svg)](https://danishansari-dev.github.io/universal-video-speed-controller/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://makeapullrequest.com)
 
-A modern, high-performance browser extension for fast, precise HTML5 video playback speed control on any website. 
+A modern, high-performance browser extension for fast, precise HTML5 video playback speed control on any website.
+
+**[Official Website & Interactive Demo](https://danishansari-dev.github.io/universal-video-speed-controller/)** · **[Features](https://danishansari-dev.github.io/universal-video-speed-controller/features.html)** · **[Shortcuts Guide](https://danishansari-dev.github.io/universal-video-speed-controller/how-it-works.html)** · **[FAQ](https://danishansari-dev.github.io/universal-video-speed-controller/faq.html)**
 
 The extension injects a native-feeling floating speed widget, toolbar popup controls, keyboard shortcuts, per-site default rules, and calculates offline watch time saved analytics.
 
