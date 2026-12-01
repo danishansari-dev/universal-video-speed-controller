@@ -96,6 +96,11 @@ body::before {
 img {
   display: block;
   max-width: 100%;
+  height: auto;
+}
+
+picture {
+  display: block;
 }
 
 a {
@@ -1127,16 +1132,59 @@ footer {
   color: var(--quiet);
 }
 
+/* BREADCRUMBS & GUIDE LINKS */
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--quiet);
+  margin-bottom: 18px;
+}
+
+.breadcrumbs a {
+  color: var(--muted);
+}
+
+.breadcrumbs a:hover {
+  color: var(--text);
+}
+
+.breadcrumbs.center {
+  justify-content: center;
+}
+
+.inline-link {
+  color: var(--cyan);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inline-link:hover {
+  color: var(--text);
+}
+
 /* KEYFRAMES & ANIMATIONS */
-.fade-in {
+/* Why this exists: Scope opacity-0 reveal to JS-enabled browsers so crawlers and no-JS renders always see full page copy */
+.js .fade-in {
   opacity: 0;
   transform: translateY(20px);
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
-.fade-in.visible {
+.js .fade-in.visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .fade-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 .delay-1 { transition-delay: 0.1s; }
@@ -1261,6 +1309,19 @@ footer {
   stroke: currentColor;
   fill: none;
   flex-shrink: 0;
+}
+
+.lang-btn .lang-chevron {
+  width: 13px;
+  height: 13px;
+  opacity: 0.7;
+}
+
+.lang-btn-code {
+  max-width: 96px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lang-modal-backdrop {
