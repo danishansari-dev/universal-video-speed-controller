@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Why this exists: Loads Google Tag Manager container GTM-WGCMWJMH immediately after <head> as instructed by GTM. -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WGCMWJMH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy | SpeedMint</title>
@@ -104,7 +111,7 @@
     </ul>
 
     <h2>3. Offline Usage Analytics</h2>
-    <p>The Extension contains an offline "Local Insights" dashboard that calculates parameters such as "Watch time saved" and "Most used speed". <strong>This telemetry is calculated dynamically on your device and saved locally.</strong> It is never sent to external servers, and the extension includes no third-party analytics trackers.</p>
+    <p>The Extension contains an offline "Local Insights" dashboard that calculates parameters such as "Watch time saved" and "Most used speed". <strong>This telemetry is calculated dynamically on your device and saved locally.</strong> Keyboard shortcuts, mouse wheel or touchpad gestures, and playback activity used to apply speed presets and update Local Insights are processed strictly inside your browser's local storage (<code>chrome.storage.local</code>). Nothing is ever sent to external servers, and the extension includes no third-party analytics trackers.</p>
 
     <h2>4. Code Auditability</h2>
     <p>Because the Extension is fully open source under the MIT License, you can inspect the complete source code directly on GitHub. This provides full transparency that no data-harvesting functions or trackers exist in the background worker or content scripts.</p>
