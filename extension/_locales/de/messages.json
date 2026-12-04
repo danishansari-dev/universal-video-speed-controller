@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Universal-Videogeschwindigkeitsregler",
+    "message": "SpeedMint – Videogeschwindigkeitsregler",
     "description": "The name of the extension."
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "The description of the extension."
   },
   "actionTitle": {
-    "message": "Videogeschwindigkeitsregler",
+    "message": "SpeedMint",
     "description": "The tooltip title for the extension toolbar button."
   }
 }
