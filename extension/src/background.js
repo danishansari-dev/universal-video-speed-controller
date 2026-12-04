@@ -63,7 +63,7 @@ let pendingChangedKeys = new Set();
 const seedDefaults = () => {
   chrome.storage.local.get(Object.keys(DEFAULT_STORAGE), (values) => {
     if (chrome.runtime.lastError) {
-      console.error("[Video Speed Controller] Could not read settings.", chrome.runtime.lastError);
+      console.error("[SpeedMint] Could not read settings.", chrome.runtime.lastError);
       return;
     }
 
