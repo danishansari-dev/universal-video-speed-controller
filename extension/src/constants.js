@@ -2,7 +2,7 @@
 "use strict";
 
 /**
- * Shared constants for the Video Speed Controller extension.
+ * Shared constants for the SpeedMint – Video Speed Controller extension.
  * Loaded by content scripts (via manifest), popup (via <script>), and
  * service worker (via importScripts). Must work in all three contexts.
  */
