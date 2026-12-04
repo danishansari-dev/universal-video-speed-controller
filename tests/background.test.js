@@ -2,8 +2,8 @@
 
 // Set up worker mock APIs before requiring the background script
 global.importScripts = (path) => {
-  if (path === "constants.js") {
-    require("../constants.js");
+  if (path === "constants.js" || path === "src/constants.js") {
+    require("../extension/src/constants.js");
   }
 };
 
@@ -64,7 +64,7 @@ global.chrome = {
 };
 
 // Require background.js to execute its setup and listener registrations
-require("../background.js");
+require("../extension/src/background.js");
 
 describe("background.js seeding and migration tests", () => {
   beforeEach(() => {
