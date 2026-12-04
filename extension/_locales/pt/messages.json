@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "Controlador de Velocidade de Vídeo Universal",
+    "message": "SpeedMint – Controlador de Velocidade de Vídeo",
     "description": "The name of the extension."
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "The description of the extension."
   },
   "actionTitle": {
-    "message": "Controlador de Velocidade de Vídeo",
+    "message": "SpeedMint",
     "description": "The tooltip title for the extension toolbar button."
   }
 }
