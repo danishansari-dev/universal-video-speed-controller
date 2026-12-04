@@ -21,7 +21,7 @@
   const PRESET_ACTION_RATES = globalThis.YSC_PRESET_ACTION_RATES || {};
 
   if (!globalThis.YSC_DEFAULT_SHORTCUTS || !globalThis.YSC_PRESET_ACTION_RATES) {
-    console.error("[Video Speed Controller] Shared constants failed to load.");
+    console.error("[SpeedMint] Shared constants failed to load.");
   }
 
   // --- CONFIGURATION CONSTANTS ---
@@ -3616,7 +3616,7 @@
             sendResponse({ ok: true, state: this.collectState() });
           })
           .catch((err) => {
-            console.error("[Video Speed Controller] Failed to refresh settings.", err);
+            console.error("[SpeedMint] Failed to refresh settings.", err);
             sendResponse({ ok: false });
           });
         return true;
@@ -3854,7 +3854,7 @@
     try {
       window[CLEANUP_FN_KEY]();
     } catch (error) {
-      console.warn("[Video Speed Controller] Previous instance cleanup failed:", error);
+      console.warn("[SpeedMint] Previous instance cleanup failed:", error);
     }
   }
 
@@ -3874,10 +3874,10 @@
     const startup = app.start();
     if (startup && typeof startup.catch === "function") {
       startup.catch((error) => {
-        console.error("[Video Speed Controller] Failed to start content script async phase.", error);
+        console.error("[SpeedMint] Failed to start content script async phase.", error);
       });
     }
   } catch (error) {
-    console.error("[Video Speed Controller] Failed to start content script synchronous phase.", error);
+    console.error("[SpeedMint] Failed to start content script synchronous phase.", error);
   }
 })();
