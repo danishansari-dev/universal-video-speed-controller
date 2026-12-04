@@ -20,12 +20,13 @@ with React, Vite, Next.js, WordPress, or Shopify.
 
 ## SpeedMint Project Audit Log (Updated: 2026-12-04)
 
--   **Website & Hosting (`https://speedmint.vercel.app/`):** Live on Vercel Edge CDN with valid SSL, HSTS, Brotli (`br`) compression, HTTP-to-HTTPS `308` redirect, HTTP `200` verified across all `11` sitemap URLs, and HTTP `404` on missing paths. *(Follow-up: optional custom domain; fix `h1 -> h3` heading skips on `faq.html` and `changelog.html`.)*
--   **PageSpeed & Rich Results (`2026-12-04`):** Google PageSpeed Insights scored **97/100** Perf, **97** Accessibility, **96** Best Practices, **100** SEO on Mobile (`LCP 1.5s`, `CLS 0`, `TBT 20ms`) and **100** Perf, **97** Accessibility, **96** Best Practices, **100** SEO on Desktop (`LCP 0.7s`, `CLS 0.001`). Fixed Lighthouse accessibility findings locally (`<main>` landmarks on `index`/`features`/`how-it-works`/`faq`, sequential headings across all pages, `<track kind="captions">` on demo video). Google Rich Results Test validated `SoftwareApplication` with `0` errors (`1` optional `aggregateRating` notice).
--   **Google Search Console:** Verified via `google4ae56450bd2445c4.html`; `sitemap.xml` (`11` URLs) submitted. *(Follow-up: URL Inspection hit daily quota limit—retry inspection/indexing tomorrow and link once GA4 is created.)*
+-   **Website & Hosting (`https://speedmint.vercel.app/`):** Live on Vercel Edge CDN with valid SSL, HSTS, Brotli (`br`) compression, HTTP-to-HTTPS `308` redirect, HTTP `200` verified across all `11` sitemap URLs, and HTTP `404` on missing paths. *(Follow-up: optional custom domain; optional footer `<h4>` heading order tweak for Accessibility `100`.)*
+-   **PageSpeed & Rich Results (`2026-12-04`):** Post-deploy PageSpeed Insights scored **100** Perf, **98** Accessibility, **96** Best Practices, **100** SEO on Desktop (`FCP 0.4s`, `LCP 0.7s`, `CLS 0`) and **93** Perf, **98** Accessibility, **96** Best Practices, **100** SEO on Mobile (`FCP 1.5s`, `LCP 3.2s`, `CLS 0.003`). Google Rich Results Test validated `SoftwareApplication` with `0` errors (`1` optional `aggregateRating` notice).
+-   **Google Search Console:** Verified via `google4ae56450bd2445c4.html`; `sitemap.xml` (`11` URLs, `Success` Dec 4, 2026); **linked to GA4 (`SpeedMint Website`)**. *(Follow-up: URL Inspection hit daily quota limit—retry inspection/indexing tomorrow.)*
 -   **Bing Webmaster Tools:** Verified via `BingSiteAuth.xml` + `msvalidate.01` under your Bing Webmaster Microsoft session; `sitemap.xml` crawled `Success` (`11` URLs), URL Submission completed, and Site Scan started. *(Note: the separate Google OAuth Bing session did not list `speedmint.vercel.app`.)*
--   **Google Tag Manager (`GTM-WGCMWJMH`):** Container tag installed immediately after `<head>` on all `13` HTML pages in `website/`, `speedmint.vercel.app` added to Monitored domains, and **live tag detection verified** (`200 OK` green check in GTM). *(Follow-up: create a GA4 property for `speedmint.vercel.app` and publish its `G-...` Google Tag inside `GTM-WGCMWJMH`.)*
+-   **Google Tag Manager & GA4 (`GTM-WGCMWJMH` / `G-9WBGHLVV7H`):** `GTM-WGCMWJMH` installed on all `13` HTML pages, `speedmint.vercel.app` added to Monitored domains, and live tag detection verified (`200 OK`). Created GA4 property `SpeedMint Website` (`567429261`, stream `16479605863`, **`G-9WBGHLVV7H`**), published **`GA4 - SpeedMint Website`** on `Initialization - All Pages` in **GTM Version 3 (Live)**, and linked **Search Console <-> GA4**.
 -   **Chrome Web Store (`gjinmpjidodkbcgooeldokolkgejcfcp`):** Updated `v0.3.2` English + all `9` localized descriptions (`zh-CN`, `zh-TW`, `fr`, `de`, `hi`, `it`, `ja`, `ko`, `es`), set Category to `Tools`, aligned `website/privacy.html` with `User activity`, and submitted for review (**Status: Pending review**).
+-   **Opera Add-ons (`ljbldngbnfclbhjpmgimpoddoaekoald`):** Fixed POSIX ZIP packaging (`scripts/build-extension.js`), uploaded `v0.3.2` (`package/310120`), `64x64` icon, top `3` screenshots, all `11` localized descriptions (`en` + `10` locales), submitted for moderation (`Awaiting moderation`), and linked `https://addons.opera.com/en/extensions/details/speedmint-video-speed-controller/` across `website/`.
 
 ------------------------------------------------------------------------
 
@@ -45,7 +46,13 @@ with React, Vite, Next.js, WordPress, or Shopify.
 -   [x] Ensure every important page returns the correct HTTP status
     code.
 -   [ ] Use `301` redirects for permanently moved URLs.
+-   [ ] Audit temporary (`302`) redirects and convert permanent moves to
+    `301` redirects.
 -   [ ] Avoid redirect chains and redirect loops.
+-   [ ] Find and fix crawl errors (`4xx`/`5xx` responses, server
+    timeouts, blocked resources).
+-   [x] Fix insecure HTTP links and mixed-content references on HTTPS
+    pages.
 -   [x] Create a useful custom 404 page that returns HTTP 404.
 -   [x] Ensure important public pages do not require authentication.
 -   [ ] Keep staging and development environments out of search results.
@@ -64,6 +71,8 @@ with React, Vite, Next.js, WordPress, or Shopify.
     materially updated.
 -   [x] Verify that sitemap files return HTTP 200 and valid XML.
 -   [x] Configure a favicon.
+-   [ ] Install and configure an SEO plugin (if using a CMS such as
+    WordPress or Shopify).
 -   [ ] Add a web app manifest if the site is a progressive web app.
 -   [ ] Consider `security.txt` if the organization needs a public
     vulnerability-reporting contact.
@@ -198,7 +207,8 @@ intent.
 
 ## Heading structure and page content
 
--   [x] Use a clear main heading.
+-   [x] Use a single, clear H1 heading per page (fix missing, empty, or
+    duplicate H1s).
 -   [x] Organize sections with descriptive H2 and H3 headings.
 -   [x] Keep heading hierarchy logical.
 -   [x] Make the page's purpose clear near the beginning.
@@ -426,15 +436,22 @@ Tools: - [WAVE Accessibility Checker](https://wave.webaim.org/) -
 -   [x] Identify primary keywords.
 -   [x] Identify secondary and related keywords.
 -   [ ] Research long-tail keywords.
+-   [ ] Discover topic clusters and keyword ideas using keyword research
+    tools (e.g., Semrush Keyword Magic Tool, Keyword Strategy Builder).
 -   [x] Identify search intent: informational, navigational, commercial,
     or transactional.
 -   [ ] Review search results for the target query.
 -   [ ] Check search volume and keyword difficulty where data is
     available.
--   [ ] Research competitor pages and topics.
--   [ ] Find relevant question-based searches.
+-   [ ] Research competitor keywords, pages, and topics (e.g., Keyword
+    Gap).
+-   [ ] Find relevant question-based searches (People Also Ask, Reddit,
+    forums, and Q&A communities).
+-   [ ] Identify real AI prompts and conversational queries users ask
+    LLMs (e.g., ChatGPT, Gemini, Perplexity).
 -   [ ] Research local search terms if applicable.
--   [x] Map one primary topic to each important page.
+-   [x] Map one primary topic/keyword to each important page (keyword
+    map).
 -   [x] Avoid creating multiple pages that compete for the same intent
     without a clear reason.
 
@@ -452,7 +469,10 @@ Tools: - [WAVE Accessibility Checker](https://wave.webaim.org/) -
 -   [x] Add author information where relevant.
 -   [x] Demonstrate first-hand experience where applicable.
 -   [x] Add publication and modification dates when useful and accurate.
--   [ ] Consolidate overlapping pages when appropriate.
+-   [ ] Fix keyword cannibalization and consolidate overlapping pages
+    when appropriate.
+-   [ ] Audit existing content regularly to refresh, consolidate, or
+    prune underperforming pages.
 -   [ ] Remove or improve content that is unhelpful or outdated.
 -   [ ] Review content for factual errors and broken references.
 
@@ -467,10 +487,13 @@ Tools: - [WAVE Accessibility Checker](https://wave.webaim.org/) -
 -   [ ] Maintain an editorial calendar.
 -   [ ] Review content performance and update priorities.
 
-Keyword research tools: - [Google Keyword
+Keyword research tools: - [Google Search](https://www.google.com/) -
+[Google Keyword
 Planner](https://ads.google.com/home/tools/keyword-planner/) - [Google
 Trends](https://trends.google.com/trends/) -
-[Ahrefs](https://ahrefs.com/) - [Semrush](https://www.semrush.com/) -
+[Ahrefs](https://ahrefs.com/) - [Semrush](https://www.semrush.com/)
+(Keyword Magic Tool, Keyword Strategy Builder, Keyword Gap, AI
+Visibility Toolkit, Position Tracking, On Page SEO Checker) -
 [Ubersuggest](https://neilpatel.com/ubersuggest/) -
 [AnswerThePublic](https://answerthepublic.com/)
 
@@ -485,7 +508,11 @@ schemes.
 ## Backlink checklist
 
 -   [ ] Review competitor backlink profiles.
+-   [ ] Run a backlink gap analysis to find domains linking to
+    competitors but not to you.
 -   [ ] Identify relevant publications and websites.
+-   [ ] Find new link opportunities (broken-link reclamation, resource
+    pages, digital PR, and relevant directories).
 -   [ ] Create resources worth referencing.
 -   [ ] Build genuine industry partnerships.
 -   [ ] Contribute useful expert commentary.
@@ -508,8 +535,12 @@ schemes.
 -   [ ] Encourage genuine customer reviews without incentives that
     violate platform policies.
 -   [ ] Respond appropriately to customer reviews.
--   [ ] Monitor brand mentions.
+-   [ ] Monitor brand mentions and turn unlinked mentions into
+    backlinks.
 -   [ ] Keep contact and location details current.
+
+Off-page & link tools: Semrush (Backlink Analytics, Backlink Gap, Link
+Building Tool, Brand Monitoring), Ahrefs, Google Business Profile.
 
 ------------------------------------------------------------------------
 
@@ -517,8 +548,8 @@ schemes.
 
 ## Google Analytics 4
 
--   [ ] Create a GA4 property.
--   [ ] Install the tracking tag.
+-   [x] Create a GA4 property.
+-   [x] Install the tracking tag.
 -   [ ] Verify data collection.
 -   [ ] Configure relevant events.
 -   [ ] Track form submissions.
@@ -528,7 +559,7 @@ schemes.
 -   [ ] Configure cross-domain measurement if needed.
 -   [ ] Configure consent management where required.
 -   [ ] Filter or account for internal traffic where appropriate.
--   [ ] Connect GA4 with Search Console.
+-   [x] Connect GA4 with Search Console.
 
 **Tool:** [Google Analytics](https://analytics.google.com/)
 
@@ -564,7 +595,9 @@ them relevant.
 -   [ ] Manage faceted navigation and filter URL duplication on
     e-commerce sites.
 -   [ ] Review crawl budget for large sites with many URLs.
--   [x] Audit orphan pages.
+-   [x] Optimize crawl depth so important pages are reachable within a
+    few clicks of the homepage.
+-   [x] Audit and fix orphan pages by adding relevant internal links.
 -   [x] Fix broken internal links.
 -   [ ] Identify crawl traps and infinite URL spaces.
 -   [ ] Check JavaScript-rendered content.
@@ -578,17 +611,23 @@ them relevant.
 -   [x] Keep important content accessible without requiring user
     interaction.
 
-## AI search visibility
+## AI search visibility (Agentic & GEO)
 
+-   [ ] Audit AI visibility and brand citations across AI platforms and
+    answer engines (e.g., ChatGPT, Gemini, Perplexity, AI Overviews).
 -   [x] Publish clear, accurate, useful content.
 -   [x] Use descriptive headings and page titles.
 -   [x] Answer relevant questions directly.
+-   [x] Structure content for AI extraction (concise direct answers,
+    lists, tables, clear headings, and structured data).
 -   [x] Include original research, data, and first-hand experience where
     possible.
 -   [x] Make authorship and organization details clear.
 -   [ ] Keep public business information accurate.
 -   [ ] Earn credible mentions from relevant sources.
 -   [x] Ensure important pages are crawlable.
+-   [ ] Consider `/llms.txt` as an optional convention for AI agents (not
+    a Google ranking requirement).
 -   [ ] Monitor referral traffic from AI platforms where analytics can
     identify it.
 -   [ ] Review crawler access policies based on business and licensing
@@ -598,8 +637,8 @@ Examples of crawlers include Googlebot, Bingbot, OAI-SearchBot, GPTBot,
 ClaudeBot, and PerplexityBot. Their purposes and policies differ. Do not
 blindly block or allow every crawler; make an informed decision.
 
-`llms.txt` is an emerging convention, not a Google ranking requirement
-and not a guarantee of AI search visibility.
+AI visibility tools: Semrush AI Visibility Toolkit, LLMs (such as
+ChatGPT and Gemini).
 
 ------------------------------------------------------------------------
 
@@ -610,10 +649,11 @@ and not a guarantee of AI search visibility.
   Google Search Console       Indexing and organic search performance
   Google Analytics 4          Traffic and conversions
   PageSpeed Insights          Performance and Core Web Vitals
+  Chrome DevTools             DOM, network, rendering, and CWV debugging
   Lighthouse                  Technical and user-experience audits
   Screaming Frog SEO Spider   Website crawling and technical audits
   Ahrefs                      Backlinks and keyword research
-  Semrush                     SEO research and competitive analysis
+  Semrush                     Site Audit, Keyword Magic/Gap, Backlinks, Position Tracking, On Page SEO Checker, Brand Monitoring, AI Visibility Toolkit
   Sitebulb                    Technical SEO auditing
   GTmetrix                    Performance testing
   Schema.org Validator        Structured data validation
@@ -733,8 +773,8 @@ Use this condensed checklist before launching a new website.
 
 ## Phase 7: Analytics
 
--   [ ] GA4 configured
--   [ ] Search Console connected to GA4
+-   [x] GA4 configured
+-   [x] Search Console connected to GA4
 -   [x] Google Tag Manager configured if needed
 -   [ ] Conversion tracking configured
 -   [ ] Consent management reviewed
