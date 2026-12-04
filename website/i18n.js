@@ -151,7 +151,7 @@
       'nav.about': 'About',
       'nav.updates': 'Updates',
       'nav.install': 'Install Extension',
-      'hero.title': 'Universal Video Speed Controller for Chrome & Firefox',
+      'hero.title': 'SpeedMint – Video Speed Controller for Chrome & Firefox',
       'hero.lede': 'Control HTML5 video playback speed from 0.25x to 10.0x on any website. Customize keyboard shortcuts, hold X for instant 2x boost, set per-site rules, and track watch time saved offline.',
       'hero.chrome': 'Add to Chrome (Free)',
       'hero.firefox': 'Get Firefox Add-on',
