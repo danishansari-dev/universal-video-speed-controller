@@ -5,4 +5,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://danishansari-dev.github.io/universal-video-speed-controller/sitemap.xml
+Sitemap: https://speedmint.vercel.app/sitemap.xml
