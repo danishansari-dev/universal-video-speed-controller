@@ -1,6 +1,6 @@
 # Why this exists:
-# Automates the deployment of the marketing landing pages to GitHub Pages.
-# It triggers on every push to the 'main' branch if changes are made within the 'docs/' folder,
+# Automates the deployment of the SpeedMint marketing website to GitHub Pages.
+# It triggers on every push to the 'main' branch if changes are made within the 'website/' folder,
 # uploading and deploying the static website files securely and automatically.
 
 name: Deploy to GitHub Pages
@@ -10,7 +10,7 @@ on:
     branches:
       - main
     paths:
-      - 'docs/**'
+      - 'website/**'
   # Allows triggering the deployment manually from the Actions tab on GitHub
   workflow_dispatch:
 
@@ -41,8 +41,8 @@ jobs:
       - name: Upload Static Website Artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Deploy only the docs directory containing the marketing site files
-          path: 'docs'
+          # Deploy only the website directory containing the marketing site files
+          path: 'website'
 
       - name: Deploy Static Site to Pages
         id: deployment
