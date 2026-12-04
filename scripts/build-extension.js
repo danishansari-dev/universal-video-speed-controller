@@ -50,17 +50,33 @@ function createZipArchive(stageDir, zipPath) {
   }
 
   if (process.platform === "win32") {
-    const escapedSrc = path.join(stageDir, "*").replace(/'/g, "''");
-    const escapedDest = zipPath.replace(/'/g, "''");
-    const result = spawnSync(
-      "powershell.exe",
-      ["-NoProfile", "-Command", `Compress-Archive -Path '${escapedSrc}' -DestinationPath '${escapedDest}' -Force`],
-      { encoding: "utf8" }
-    );
-    if (result.status !== 0) {
-      throw new Error(`Failed to zip ${stageDir}: ${result.stderr || result.stdout}`);
+    // PowerShell Compress-Archive writes Windows backslashes (`\`) into ZIP entry names,
+    // which Opera Add-ons rejects with "illegal paths". Package via Python zipfile with `/`.
+    const pyScript = [
+      "import os, sys, zipfile",
+      "src, dst = sys.argv[1], sys.argv[2]",
+      "with zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as zf:",
+      "    for root, _, files in os.walk(src):",
+      "        for f in sorted(files):",
+      "            full = os.path.join(root, f)",
+      "            arc = os.path.relpath(full, src).replace(os.sep, '/')",
+      "            zf.write(full, arc)"
+    ].join("\n");
+
+    const pyCandidates = [
+      "python",
+      "python3",
+      path.join(process.env.LOCALAPPDATA || "", "Programs", "Python", "Python311", "python.exe")
+    ];
+
+    for (const pyBin of pyCandidates) {
+      const result = spawnSync(pyBin, ["-c", pyScript, stageDir, zipPath], { encoding: "utf8" });
+      if (!result.error && result.status === 0) {
+        return;
+      }
     }
-    return;
+
+    throw new Error(`Failed to zip ${stageDir} with POSIX '/' paths: no working Python runtime found.`);
   }
 
   const result = spawnSync("zip", ["-r", zipPath, "."], {
