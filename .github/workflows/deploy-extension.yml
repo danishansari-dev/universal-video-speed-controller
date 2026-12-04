@@ -1,19 +1,15 @@
 # Why this file exists:
-# Automates the packaging and publication of the browser extension to both the
-# Google Chrome Web Store and the Mozilla Firefox Add-ons (AMO) portal.
-# It triggers on pushes to 'main' that modify packaged extension files, when a
-# release tag (v*) is pushed, or manually from the GitHub Actions UI.
+# Automates testing, packaging, and publication of the SpeedMint browser extension to
+# Google Chrome Web Store and Mozilla Firefox Add-ons (AMO).
 #
 # Tricky logic:
 # 1. GitHub Actions does not evaluate 'paths' for tag pushes, so 'v*' tags always run
-#    while pushes to 'main' only trigger when packaged extension files change.
-#    Note: Store uploads require bumping "version" in manifest.json / manifest.firefox.json.
-# 2. Firefox requires a browser-specific extension ID which is declared in manifest.firefox.json.
-#    Before zipping the Firefox version, we copy manifest.firefox.json over manifest.json,
-#    package the zip file, and then discard the changes to preserve the original manifest.json.
-
+#    while pushes to 'main' only trigger when extension source files change.
+#    Note: Store uploads require bumping "version" in extension/manifest.json and extension/manifest.firefox.json.
+# 2. Packaging via `npm run build` stages Chrome and Firefox bundles separately in dist/
+#    without mutating tracked manifest files.
 # 3. GitHub Actions forbids referencing 'secrets.*' directly in step 'if:' conditions,
-#    so we evaluate whether Firefox secrets exist into a job-level 'env' flag first.
+#    so Firefox credentials are checked into an env flag first.
 
 name: Deploy Extension to Web Stores
 
@@ -22,18 +18,8 @@ on:
     branches:
       - main
     paths:
-      - 'manifest.json'
-      - 'manifest.firefox.json'
-      - 'background.js'
-      - 'constants.js'
-      - 'content.js'
-      - 'inject.js'
-      - 'styles.css'
-      - 'popup.html'
-      - 'popup.js'
-      - 'popup.css'
-      - 'assets/icons/**'
-      - '_locales/**'
+      - 'extension/**'
+      - 'scripts/build-extension.js'
     tags:
       - 'v*'
   workflow_dispatch:
@@ -65,17 +51,16 @@ jobs:
       - name: Run Tests
         run: npm test
 
-      # ----------------------------------------------------
-      # 1. Package and Publish to Chrome Web Store
-      # ----------------------------------------------------
-      - name: Create Chrome ZIP Bundle
-        run: |
-          zip -r universal-video-speed-controller.zip manifest.json background.js constants.js content.js inject.js styles.css popup.html popup.js popup.css assets/icons _locales
+      - name: Build Chrome & Firefox ZIP Bundles
+        run: npm run build
 
+      # ----------------------------------------------------
+      # 1. Publish to Chrome Web Store
+      # ----------------------------------------------------
       - name: Upload and Publish to Chrome Web Store
         uses: mnao305/chrome-extension-upload@v7.0.0
         with:
-          file-path: universal-video-speed-controller.zip
+          file-path: dist/speedmint-chrome.zip
           extension-id: ${{ secrets.CHROME_EXTENSION_ID }}
           publisher-id: ${{ secrets.CHROME_PUBLISHER_ID }}
           client-id: ${{ secrets.CHROME_CLIENT_ID }}
@@ -84,23 +69,13 @@ jobs:
           publish: true
 
       # ----------------------------------------------------
-      # 2. Package and Publish to Firefox Add-ons (AMO)
+      # 2. Publish to Firefox Add-ons (AMO)
       # ----------------------------------------------------
-      - name: Switch Manifest for Firefox
-        if: env.FIREFOX_PUBLISH_ENABLED == 'true'
-        run: |
-          cp manifest.firefox.json manifest.json
-
-      - name: Create Firefox ZIP Bundle
-        if: env.FIREFOX_PUBLISH_ENABLED == 'true'
-        run: |
-          zip -r universal-video-speed-controller-firefox.zip manifest.json background.js constants.js content.js inject.js styles.css popup.html popup.js popup.css assets/icons _locales
-
       - name: Publish to Firefox Add-ons (AMO)
         if: env.FIREFOX_PUBLISH_ENABLED == 'true'
         uses: cardinalby/webext-buildtools-firefox-addons-action@v1
         with:
-          zipFilePath: universal-video-speed-controller-firefox.zip
+          zipFilePath: dist/speedmint-firefox.zip
           extensionId: ${{ secrets.FIREFOX_EXTENSION_ID }}
           jwtIssuer: ${{ secrets.FIREFOX_JWT_ISSUER }}
           jwtSecret: ${{ secrets.FIREFOX_JWT_SECRET }}
