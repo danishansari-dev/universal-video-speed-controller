@@ -38,10 +38,10 @@ describe("popup.js tests", () => {
     };
 
     // 2. Load constants.js
-    require("../constants.js");
+    require("../extension/src/constants.js");
 
     // 3. Load popup.html into the jsdom document body
-    const htmlPath = path.resolve(__dirname, "../popup.html");
+    const htmlPath = path.resolve(__dirname, "../extension/popup/popup.html");
     const html = fs.readFileSync(htmlPath, "utf8");
     document.documentElement.innerHTML = html;
 
@@ -49,7 +49,7 @@ describe("popup.js tests", () => {
     window.addEventListener = jest.fn();
 
     // 5. Load and execute popup.js with exports appended for verification
-    const scriptPath = path.resolve(__dirname, "../popup.js");
+    const scriptPath = path.resolve(__dirname, "../extension/popup/popup.js");
     let scriptContent = fs.readFileSync(scriptPath, "utf8");
     scriptContent += `
       global.test_formatTime = formatTime;
