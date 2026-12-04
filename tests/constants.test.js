@@ -1,7 +1,7 @@
 "use strict";
 
 // Load constants.js which attaches items to globalThis
-require("../constants.js");
+require("../extension/src/constants.js");
 
 describe("constants.js unit tests", () => {
   test("YSC_FORMAT_RATE clamps and formats values correctly", () => {
