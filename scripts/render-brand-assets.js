@@ -1,5 +1,14 @@
 "use strict";
 
+/**
+ * Generates SpeedMint icons, store promotional banners, feature screenshots,
+ * and web-optimized WebP/JPEG variants using headless Chrome and Python Pillow.
+ *
+ * Why this exists:
+ * Keeps extension icons, Chrome Web Store graphics, and website showcase images
+ * synchronized in a unified crimson/cobalt studio theme with exact pixel sizes.
+ */
+
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -40,10 +49,15 @@ const readPngSize = (filePath) => {
   };
 };
 
+/**
+ * Renders the circular SpeedMint play-dial SVG logo mark.
+ * @param {string} className - Optional extra CSS class name.
+ * @returns {string} Inline SVG markup.
+ */
 const logoSvg = (className = "") => `
   <svg class="logo-svg ${className}" viewBox="0 0 1024 1024" aria-hidden="true">
     <circle cx="512" cy="512" r="452" fill="#080a0f"></circle>
-    <circle cx="512" cy="512" r="452" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="30"></circle>
+    <circle cx="512" cy="512" r="452" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="30"></circle>
     <path d="M276 722a348 348 0 1 1 486 0" fill="none" stroke="#ff315a" stroke-width="104" stroke-linecap="round"></path>
     <path d="M420 322v380l292-190z" fill="#f8fbff"></path>
   </svg>
@@ -59,8 +73,8 @@ const brandBlock = (modifier = "", name = "SpeedMint", tagline = "Video Speed Co
   </div>
 `;
 
-const speedGauge = (value = "3x", label = "Playback speed") => `
-  <div class="speed-gauge">
+const speedGauge = (value = "2.5x", label = "Playback speed", deg = 118) => `
+  <div class="speed-gauge" style="background:conic-gradient(var(--accent) 0 ${deg}deg, rgba(255,255,255,.13) ${deg}deg 360deg);">
     <div class="speed-gauge-inner">
       <strong>${value}</strong>
       <span>${label}</span>
@@ -79,8 +93,17 @@ const featureCard = ({ title, text, tone = "accent", key = "" }) => `
   </div>
 `;
 
+/**
+ * Renders an annotated callout pill matching the neon-bordered badge aesthetic.
+ * @param {object} opts - Callout positioning, label lines, and color tone.
+ * @returns {string} Callout pill HTML.
+ */
+const calloutBadge = ({ text, tone = "violet", style = "" }) => `
+  <div class="callout-pill ${tone}" style="${escapeAttr(style)}">${text}</div>
+`;
+
 const compactControl = (style = "") => `
-  <div class="compact-control" style="${escapeAttr(style)}">
+  <div class="compact-control neon-card" style="${escapeAttr(style)}">
     <div class="compact-head">
       ${logoSvg("compact-logo")}
       <span>SpeedMint</span>
@@ -88,16 +111,16 @@ const compactControl = (style = "") => `
     </div>
     <div class="compact-body">
       <button>-</button>
-      ${speedGauge("3x")}
+      ${speedGauge("2.5x", "Playback speed", 118)}
       <button>+</button>
     </div>
     <div class="compact-presets">
-      <span>0.5x</span><span>1x</span><span class="active">3x</span><span>5x</span>
+      <span>0.5x</span><span>1x</span><span class="active">2.5x</span><span>5x</span>
     </div>
   </div>
 `;
 
-const popupMock = (variant = "control", style = "", className = "") => {
+const popupMock = ({ variant = "control", style = "", className = "", activeRate = "2.5x", showControlsRow = true } = {}) => {
   const tabs = ["Control", "Shortcuts", "Site", "Settings", "Insights"];
   const active = {
     control: "Control",
@@ -110,12 +133,13 @@ const popupMock = (variant = "control", style = "", className = "") => {
     control: `
       <div class="popup-speed-panel">
         <button>-</button>
-        ${speedGauge("3x")}
+        ${speedGauge(activeRate, "Playback speed", activeRate === "3x" ? 136 : 118)}
         <button>+</button>
       </div>
+      <div class="popup-subhead"><span>Speed presets</span><em>Playing</em></div>
       <div class="popup-preset-grid">
         <span>0.25x</span><span>0.5x</span><span>1x</span><span>1.5x</span>
-        <span>2x</span><span class="active">3x</span><span>5x</span><span>10x</span>
+        <span>2x</span><span class="active">${activeRate}</span><span>5x</span><span>10x</span>
       </div>
       <div class="popup-now">
         <div><b>Now Playing</b><em>Playing</em></div>
@@ -125,10 +149,17 @@ const popupMock = (variant = "control", style = "", className = "") => {
     `,
     shortcuts: `
       <div class="popup-list-head"><b>Shortcuts</b><span>No conflicts</span></div>
-      ${["Increase speed", "Decrease speed", "Reset speed", "Temporary boost", "Toggle widget", "Toggle overlay"].map((label, index) => `
-        <div class="popup-row">
+      ${[
+        ["Increase speed", "]"],
+        ["Decrease speed", "["],
+        ["Reset speed", "\\"],
+        ["Temporary boost", "X"],
+        ["Toggle widget", "Shift S"],
+        ["Toggle overlay", "Shift H"]
+      ].map(([label, key], index) => `
+        <div class="popup-row ${index === 3 ? "highlight-row" : ""}">
           <span>${label}<small>Click keycap to edit</small></span>
-          <kbd>${["]", "[", "\\", "X", "Shift S", "Shift H"][index]}</kbd>
+          <kbd>${key}</kbd>
         </div>
       `).join("")}
     `,
@@ -158,57 +189,124 @@ const popupMock = (variant = "control", style = "", className = "") => {
         <div><span>Today</span><strong>18m</strong></div>
         <div><span>Average</span><strong>2.25x</strong></div>
       </div>
-      <div class="popup-bars"><i style="height:34%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:78%"></i><i style="height:56%"></i></div>
+      <div class="popup-bars"><i style="height:36%"></i><i style="height:64%"></i><i style="height:50%"></i><i style="height:82%"></i><i style="height:60%"></i></div>
     `
   }[variant];
 
   return `
-    <div class="popup-mock ${className}" style="${escapeAttr(style)}">
+    <div class="popup-mock neon-card ${className}" style="${escapeAttr(style)}">
       <div class="popup-top">
         ${logoSvg("popup-logo")}
         <div><b>SpeedMint</b><span><i></i>Active</span></div>
         <div class="mock-toggle"></div>
       </div>
-      <div class="popup-tabs">
-        ${tabs.map((tab) => `<span class="${tab === active ? "active" : ""}">${tab}</span>`).join("")}
-      </div>
+      ${showControlsRow ? `
+        <div class="popup-tabs">
+          ${tabs.map((tab) => `<span class="${tab === active ? "active" : ""}">${tab}</span>`).join("")}
+        </div>
+      ` : ""}
       ${body}
     </div>
   `;
 };
 
-const browserMock = ({ style = "", className = "", overlay = false, sidebar = true, inline = true } = {}) => `
-  <div class="browser-mock ${className}" style="${escapeAttr(style)}">
-    <div class="browser-bar">
-      <div class="window-dots"><i></i><i></i><i></i></div>
-      <div class="address">video.example/player/html5</div>
-      <div class="browser-actions"><i></i><i></i></div>
-    </div>
-    <div class="browser-page">
-      <div class="video-area">
-        <div class="video-scene">
-          <div class="scene-grid"></div>
-          <div class="play-mark"></div>
-          <div class="scene-panel one"></div>
-          <div class="scene-panel two"></div>
+/**
+ * Renders a realistic YouTube-inspired dark HTML5 video player stage with glowing
+ * red/cobalt atmosphere, crisp SVG transport controls, scrub bar, and inline widget.
+ * @param {object} opts - Styling, overlay toast, inline pill speed, and caption/headline toggles.
+ * @returns {string} Player frame HTML.
+ */
+const playerStage = ({
+  style = "",
+  className = "",
+  chrome = "browser",
+  overlay = false,
+  inlineRate = "2.5x",
+  showCenterPlay = true,
+  heroText = "",
+  heroSub = "",
+  brandInScene = false
+} = {}) => `
+  <div class="player-stage neon-frame ${className}" style="${escapeAttr(style)}">
+    ${chrome === "youtube" ? `
+      <div class="yt-topbar">
+        <div class="yt-left">
+          <span class="yt-hamburger"><i></i><i></i><i></i></span>
+          <span class="yt-badge"><svg viewBox="0 0 28 20"><rect width="28" height="20" rx="5" fill="#ff0033"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg></span>
+          <b>YouTube</b><sup>IN</sup>
         </div>
-        ${inline ? `<div class="video-widget"><span>Speed</span><strong>3x</strong><i></i></div>` : ""}
-        ${overlay ? `<div class="video-toast"><strong>3.75x</strong><span>Playback speed</span><i></i></div>` : ""}
-        <div class="player-line"><span></span></div>
+        <div class="yt-search">Search</div>
+        <div class="yt-right">
+          <span class="yt-mic"></span>
+          <span class="yt-ext-ring">${logoSvg("yt-ext-logo")}</span>
+          <span class="yt-bell"></span>
+          <span class="yt-avatar">D</span>
+        </div>
       </div>
-      ${sidebar ? `
-        <div class="video-sidebar">
-          <b>Up next</b>
-          <i></i><i></i><i></i><i></i>
+    ` : `
+      <div class="browser-bar">
+        <div class="window-dots"><i></i><i></i><i></i></div>
+        <div class="address">video.example/player/html5</div>
+        <div class="browser-actions">${logoSvg("mini-bar-logo")}<i></i></div>
+      </div>
+    `}
+    <div class="video-canvas">
+      <div class="video-glow"></div>
+      ${brandInScene ? `<div class="scene-brand">${brandBlock("", "SpeedMint", "Video Speed Controller")}</div>` : ""}
+      ${heroText ? `
+        <div class="scene-copy">
+          <h2>${heroText}</h2>
+          ${heroSub ? `<p>${heroSub}</p>` : ""}
         </div>
       ` : ""}
+      ${showCenterPlay ? `<div class="play-mark"></div>` : ""}
+      ${overlay ? `
+        <div class="video-toast neon-card">
+          <strong>3.75x</strong>
+          <span>Playback speed</span>
+          <i></i>
+        </div>
+      ` : ""}
+      <div class="yt-controls-wrap">
+        <div class="yt-scrub"><span class="yt-scrub-fill"><i class="yt-scrub-knob"></i></span></div>
+        <div class="yt-controls-bar">
+          <div class="yt-ctrl-left">
+            <svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M6 6v12l8.5-6zm10 0h2v12h-2z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2c0-1.8-1-3.3-2.5-4v8c1.5-.7 2.5-2.2 2.5-4z" fill="currentColor"/></svg>
+            <span class="yt-time">2:45 / 10:00</span>
+          </div>
+          <div class="yt-ctrl-right">
+            <span class="yt-pause-pill">||</span>
+            <span class="yt-cc-box"></span>
+            ${inlineRate ? `
+              <div class="inline-speed-pill">
+                <span>&minus;</span>
+                <b>${inlineRate}</b>
+                <span>+</span>
+              </div>
+            ` : ""}
+            <svg viewBox="0 0 24 24"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.5-2-1.5zM13 14.5A2.5 2.5 0 1 1 13 9.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm10 7v5h6v-5h-6z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3H4zm11-5h5v5h-2V6h-3V4zM6 18h3v2H4v-5h2v3zm12-3h2v5h-5v-2h3v-3z" fill="currentColor"/></svg>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 `;
 
 const shortcutPanel = (style = "") => `
-  <div class="shortcut-panel" style="${escapeAttr(style)}">
-    <div class="panel-title"><b>Shortcut Manager</b><span>No conflicts</span></div>
+  <div class="shortcut-panel neon-card" style="${escapeAttr(style)}">
+    <div class="popup-top">
+      ${logoSvg("popup-logo")}
+      <div><b>SpeedMint</b><span><i></i>Active</span></div>
+      <div class="mock-toggle"></div>
+    </div>
+    <div class="popup-tabs">
+      <span>Control</span><span class="active">Shortcuts</span><span>Site</span><span>Settings</span><span>Insights</span>
+    </div>
+    <div class="panel-title" style="margin-top:12px;"><b>Shortcut Manager</b><span>No conflicts</span></div>
     <div class="search-pill">Search shortcuts</div>
     ${[
       ["Increase speed", "]"],
@@ -217,50 +315,52 @@ const shortcutPanel = (style = "") => `
       ["Temporary boost", "X"],
       ["Toggle widget", "Shift S"],
       ["Toggle overlay", "Shift H"]
-    ].map(([label, key]) => `
-      <div class="shortcut-line"><span>${label}<small>Click keycap to edit</small></span><kbd>${key}</kbd></div>
+    ].map(([label, key], index) => `
+      <div class="shortcut-line ${index === 3 ? "highlight-row" : ""}"><span>${label}<small>Click keycap to edit</small></span><kbd>${key}</kbd></div>
     `).join("")}
   </div>
 `;
 
 const sitePanel = (style = "") => `
-  <div class="settings-focus-panel site-focus" style="${escapeAttr(style)}">
+  <div class="settings-focus-panel site-focus neon-card" style="${escapeAttr(style)}">
     <div class="panel-title"><b>Website Rules</b><span>Per domain</span></div>
     <div class="domain-pill">video.example</div>
-    <div class="select-row"><span>Speed control mode</span><b>Sync with native</b></div>
+    <div class="select-row"><span>Speed control mode</span><b>Override native</b></div>
     <div class="select-row"><span>Access mode</span><b>All websites</b></div>
     <div class="host-list"><i>learning.example</i><i>studio.example</i></div>
   </div>
 `;
 
 const settingsFocusPanel = (style = "") => `
-  <div class="settings-focus-panel" style="${escapeAttr(style)}">
+  <div class="settings-focus-panel neon-card" style="${escapeAttr(style)}">
     <div class="panel-title"><b>Smart Settings</b><span>Synced</span></div>
     ${[
-      ["Floating widget", "Obstacle-avoiding player bar"],
-      ["Boost mode (Hold X)", "Instant 2x, restores on release"],
-      ["Per website", "Remember domain speeds"],
-      ["Per channel", "YouTube channel memory"],
-      ["Auto apply", "New players use saved speed"]
-    ].map(([title, text]) => `
-      <div class="setting-focus-row"><i></i><span>${title}<small>${text}</small></span></div>
+      ["Floating widget", "Obstacle-avoiding player bar", true],
+      ["Boost mode (Hold X)", "Instant 2x, restores on release", true],
+      ["Per website", "Remember domain speeds", true],
+      ["Per channel", "YouTube channel memory", true],
+      ["Auto apply", "New players use saved speed", true]
+    ].map(([title, text, on]) => `
+      <div class="setting-focus-row"><i class="${on ? "on" : ""}"></i><span>${title}<small>${text}</small></span></div>
     `).join("")}
   </div>
 `;
 
 const analyticsDashboard = (style = "") => `
-  <div class="analytics-dashboard" style="${escapeAttr(style)}">
+  <div class="analytics-dashboard neon-card" style="${escapeAttr(style)}">
     <div class="panel-title"><b>Playback Insights</b><span>Stored locally</span></div>
     <div class="analytics-layout">
-      <div class="large-ring"><strong>42m</strong><span>Time saved</span></div>
+      <div class="large-ring">
+        <div class="large-ring-inner"><strong>42m</strong><span>Time saved</span></div>
+      </div>
       <div class="analytics-copy">
         <h3>Speed that compounds</h3>
-        <p>See which speeds actually save time across your daily sessions.</p>
+        <p>See which speeds actually save time across your daily study and watch sessions.</p>
       </div>
     </div>
     <div class="bar-chart">
       ${["1x", "1.5x", "2x", "2.5x", "3x", "5x"].map((label, index) => `
-        <div><i style="height:${[28, 52, 78, 64, 42, 22][index]}%"></i><span>${label}</span></div>
+        <div><i style="height:${[32, 56, 86, 68, 46, 24][index]}%"></i><span>${label}</span></div>
       `).join("")}
     </div>
     <div class="metric-strip">
@@ -271,6 +371,33 @@ const analyticsDashboard = (style = "") => `
   </div>
 `;
 
+/**
+ * Wraps SVG curved arrow definitions and paths in matching neon callout colors.
+ * @param {number} width - Canvas width.
+ * @param {number} height - Canvas height.
+ * @param {string} paths - SVG path/line elements.
+ * @returns {string} Fullscreen overlay SVG.
+ */
+const arrowLayer = (width, height, paths) => `
+  <svg class="arrow-layer" viewBox="0 0 ${width} ${height}" fill="none" aria-hidden="true">
+    <defs>
+      ${[
+        ["amber", "#f59e0b"],
+        ["violet", "#a855f7"],
+        ["yellow", "#eab308"],
+        ["pink", "#ff315a"],
+        ["cyan", "#3fd5e8"],
+        ["green", "#35d99d"]
+      ].map(([id, color]) => `
+        <marker id="arrow-${id}" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M1 1.5 L10.5 6 L1 10.5 z" fill="${color}" />
+        </marker>
+      `).join("")}
+    </defs>
+    ${paths}
+  </svg>
+`;
+
 const frame = ({ id, width, height, transparent = false, body }) => `<!doctype html>
 <html>
   <head>
@@ -278,18 +405,18 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
     <meta name="viewport" content="width=${width}, initial-scale=1">
     <style>
       :root {
-        --bg: #08090d;
-        --panel: rgba(18, 20, 28, .88);
-        --panel-strong: rgba(26, 29, 38, .94);
+        --bg: #05070c;
+        --panel: rgba(16, 19, 29, .92);
+        --panel-strong: rgba(20, 24, 38, .96);
         --soft: rgba(255, 255, 255, .07);
-        --line: rgba(255, 255, 255, .09);
+        --line: rgba(255, 255, 255, .1);
         --text: #f7f8fb;
-        --muted: rgba(247, 248, 251, .68);
-        --quiet: rgba(247, 248, 251, .48);
-        --accent: #ff315a;
-        --cyan: #3fd5e8;
+        --muted: rgba(247, 248, 251, .72);
+        --quiet: rgba(247, 248, 251, .52);
+        --accent: #ff2a5f;
+        --cyan: #38d6f5;
         --green: #35d99d;
-        --violet: #8b5cf6;
+        --violet: #9d5cff;
       }
 
       * { box-sizing: border-box; }
@@ -316,9 +443,10 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
         height: ${height}px;
         overflow: hidden;
         background:
-          radial-gradient(circle at 16% -8%, rgba(255, 49, 90, .16), transparent 36%),
-          radial-gradient(circle at 100% 0%, rgba(63, 213, 232, .1), transparent 32%),
-          linear-gradient(135deg, #090a0f 0%, #11131b 58%, #090b10 100%);
+          radial-gradient(circle at 12% 16%, rgba(255, 28, 88, .38), transparent 44%),
+          radial-gradient(circle at 86% 78%, rgba(14, 165, 233, .34), transparent 48%),
+          radial-gradient(circle at 52% 48%, rgba(124, 58, 237, .16), transparent 52%),
+          linear-gradient(135deg, #06070c 0%, #0d111b 52%, #070b14 100%);
       }
 
       .asset::after {
@@ -328,10 +456,62 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
         pointer-events: none;
         background-image: radial-gradient(rgba(255, 255, 255, .32) .5px, transparent .5px);
         background-size: 4px 4px;
-        opacity: .035;
+        opacity: .03;
       }
 
       .asset > * { position: relative; z-index: 1; }
+
+      .neon-card {
+        border: 1.5px solid rgba(132, 94, 255, .72);
+        box-shadow:
+          0 0 32px rgba(109, 40, 217, .3),
+          0 0 12px rgba(56, 189, 248, .18),
+          0 28px 64px rgba(0, 0, 0, .54);
+      }
+
+      .neon-frame {
+        border: 1px solid rgba(255, 255, 255, .14);
+        box-shadow:
+          0 0 42px rgba(255, 42, 95, .14),
+          0 0 48px rgba(56, 189, 248, .14),
+          0 32px 72px rgba(0, 0, 0, .56);
+      }
+
+      .arrow-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 8;
+      }
+
+      .callout-pill {
+        position: absolute;
+        z-index: 9;
+        padding: 9px 15px;
+        border-radius: 14px;
+        color: #fff;
+        background: rgba(11, 14, 23, .95);
+        font-size: 15px;
+        font-weight: 760;
+        line-height: 1.18;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .callout-pill small {
+        display: block;
+        margin-top: 2px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .callout-pill.amber { border: 2px solid #f59e0b; box-shadow: 0 0 22px rgba(245, 158, 11, .34); }
+      .callout-pill.violet { border: 2px solid #a855f7; box-shadow: 0 0 22px rgba(168, 85, 247, .36); }
+      .callout-pill.yellow { border: 2px solid #eab308; box-shadow: 0 0 22px rgba(234, 179, 8, .32); }
+      .callout-pill.pink { border: 2px solid #ff315a; box-shadow: 0 0 24px rgba(255, 49, 90, .38); }
+      .callout-pill.cyan { border: 2px solid #38d6f5; box-shadow: 0 0 22px rgba(56, 214, 245, .34); }
+      .callout-pill.green { border: 2px solid #35d99d; box-shadow: 0 0 22px rgba(53, 217, 157, .34); }
 
       .logo-svg { display: block; overflow: visible; }
       .icon-stage {
@@ -354,20 +534,20 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
       .brand-logo {
         width: 56px;
         height: 56px;
-        filter: drop-shadow(0 12px 22px rgba(255, 49, 90, .16));
+        filter: drop-shadow(0 12px 24px rgba(255, 42, 95, .28));
       }
       .brand-lockup strong {
         display: block;
         font-size: 28px;
-        font-weight: 780;
-        letter-spacing: 0;
-        line-height: 1;
+        font-weight: 790;
+        letter-spacing: -.01em;
+        line-height: 1.04;
       }
       .brand-lockup span {
         display: block;
-        margin-top: 5px;
+        margin-top: 4px;
         color: var(--muted);
-        font-size: 18px;
+        font-size: 16px;
         line-height: 1.1;
       }
       .brand-lockup.small .brand-logo {
@@ -375,7 +555,7 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
         height: 34px;
       }
       .brand-lockup.small strong {
-        font-size: 15px;
+        font-size: 16px;
       }
       .brand-lockup.small span {
         display: none;
@@ -384,72 +564,75 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
       h1 {
         margin: 0;
         color: var(--text);
-        font-size: 58px;
-        font-weight: 790;
-        letter-spacing: 0;
+        font-size: 54px;
+        font-weight: 800;
+        letter-spacing: -.02em;
         line-height: 1.05;
       }
       .subcopy {
-        margin-top: 18px;
-        max-width: 600px;
+        margin-top: 16px;
+        max-width: 560px;
         color: var(--muted);
-        font-size: 25px;
-        font-weight: 420;
+        font-size: 23px;
+        font-weight: 430;
         line-height: 1.34;
       }
 
       .feature-card {
         display: grid;
-        grid-template-columns: 16px 1fr auto;
+        grid-template-columns: 14px 1fr auto;
         align-items: center;
         min-height: 74px;
-        padding: 16px 18px;
+        padding: 15px 18px;
         gap: 14px;
         border-radius: 16px;
-        background: rgba(255, 255, 255, .07);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 16px 32px rgba(0, 0, 0, .2);
+        background: rgba(16, 20, 31, .88);
+        border: 1px solid rgba(132, 94, 255, .3);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 16px 34px rgba(0, 0, 0, .28);
       }
       .feature-card strong {
         display: block;
-        font-size: 20px;
+        font-size: 19px;
         font-weight: 740;
-        line-height: 1.1;
+        line-height: 1.12;
       }
       .feature-card p {
-        margin: 7px 0 0;
+        margin: 6px 0 0;
         color: var(--muted);
-        font-size: 15px;
-        line-height: 1.2;
+        font-size: 14px;
+        line-height: 1.24;
       }
       .feature-dot {
-        width: 16px;
-        height: 16px;
+        width: 14px;
+        height: 14px;
         border-radius: 50%;
         background: var(--accent);
+        box-shadow: 0 0 10px currentColor;
       }
-      .feature-dot.cyan { background: var(--cyan); }
-      .feature-dot.green { background: var(--green); }
-      .feature-dot.violet { background: var(--violet); }
+      .feature-dot.cyan { background: var(--cyan); color: var(--cyan); }
+      .feature-dot.green { background: var(--green); color: var(--green); }
+      .feature-dot.violet { background: var(--violet); color: var(--violet); }
+      .feature-dot.accent { color: var(--accent); }
       kbd {
-        min-width: 74px;
-        padding: 11px 14px;
+        min-width: 72px;
+        padding: 10px 14px;
         border-radius: 12px;
         color: var(--text);
         background: rgba(255, 255, 255, .12);
+        border: 1px solid rgba(255, 255, 255, .14);
         font: 700 15px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         text-align: center;
-        box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .24);
+        box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .28);
       }
 
       .speed-gauge {
         display: grid;
-        width: 116px;
-        height: 116px;
-        padding: 11px;
+        width: 124px;
+        height: 124px;
+        padding: 10px;
         border-radius: 50%;
         place-items: center;
-        background: conic-gradient(var(--accent) 0 104deg, rgba(255, 255, 255, .12) 104deg 360deg);
-        box-shadow: 0 18px 36px rgba(0, 0, 0, .26);
+        box-shadow: 0 18px 36px rgba(0, 0, 0, .3);
       }
       .speed-gauge-inner {
         display: grid;
@@ -458,236 +641,349 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
         border-radius: 50%;
         place-items: center;
         align-content: center;
-        background: #191c24;
+        background: #171b27;
       }
       .speed-gauge strong {
-        font-size: 34px;
+        font-size: 32px;
         font-weight: 820;
         line-height: 1;
       }
       .speed-gauge span {
         margin-top: 5px;
         color: var(--muted);
-        font-size: 11px;
+        font-size: 10px;
       }
 
-      .browser-mock {
+      /* Realistic YouTube/Video Player Stage */
+      .player-stage {
         position: absolute;
-        width: 640px;
-        height: 420px;
         overflow: hidden;
-        border-radius: 24px;
-        background: #08090d;
-        box-shadow: 0 34px 70px rgba(0, 0, 0, .38), inset 0 0 0 1px rgba(255, 255, 255, .1);
+        border-radius: 22px;
+        background: #07090f;
       }
+      .yt-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 56px;
+        padding: 0 22px;
+        background: #0a0c12;
+        border-bottom: 1px solid rgba(255, 255, 255, .08);
+      }
+      .yt-left, .yt-right {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .yt-hamburger {
+        display: grid;
+        gap: 4px;
+        width: 18px;
+      }
+      .yt-hamburger i {
+        display: block;
+        height: 2px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, .82);
+      }
+      .yt-badge svg { width: 28px; height: 20px; display: block; }
+      .yt-left b { font-size: 18px; font-weight: 780; letter-spacing: -.02em; }
+      .yt-left sup { margin-left: -8px; font-size: 10px; color: var(--muted); font-weight: 600; }
+      .yt-search {
+        width: 440px;
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        color: var(--muted);
+        font-size: 14px;
+        background: #12151f;
+        border: 1px solid rgba(255, 255, 255, .14);
+      }
+      .yt-mic, .yt-bell {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .1);
+      }
+      .yt-ext-ring {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: rgba(255, 42, 95, .14);
+        border: 2px solid rgba(255, 255, 255, .75);
+        box-shadow: 0 0 18px rgba(255, 42, 95, .45);
+      }
+      .yt-ext-logo { width: 28px; height: 28px; }
+      .yt-avatar {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #0ea5e9;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
       .browser-bar {
         display: flex;
         align-items: center;
-        height: 42px;
+        height: 44px;
         padding: 0 16px;
         gap: 14px;
-        background: rgba(255, 255, 255, .06);
+        background: rgba(255, 255, 255, .055);
+        border-bottom: 1px solid rgba(255, 255, 255, .08);
       }
-      .window-dots {
-        display: flex;
-        gap: 6px;
-      }
-      .window-dots i,
-      .browser-actions i {
+      .window-dots { display: flex; gap: 6px; }
+      .window-dots i, .browser-actions i {
         display: block;
-        width: 8px;
-        height: 8px;
+        width: 9px;
+        height: 9px;
         border-radius: 50%;
         background: rgba(255, 255, 255, .28);
       }
       .address {
         flex: 1;
         min-width: 0;
-        padding: 7px 12px;
+        padding: 6px 14px;
         border-radius: 999px;
-        color: rgba(255, 255, 255, .56);
-        background: rgba(0, 0, 0, .28);
+        color: rgba(255, 255, 255, .64);
+        background: rgba(0, 0, 0, .34);
         font-size: 12px;
       }
-      .browser-actions {
-        display: flex;
-        gap: 8px;
-      }
-      .browser-page {
-        display: grid;
-        grid-template-columns: 1fr 150px;
-        height: calc(100% - 42px);
-        gap: 16px;
-        padding: 16px;
-      }
-      .browser-mock.no-sidebar .browser-page {
-        grid-template-columns: 1fr;
-      }
-      .video-area {
+      .browser-actions { display: flex; align-items: center; gap: 10px; }
+      .mini-bar-logo { width: 20px; height: 20px; }
+
+      .video-canvas {
         position: relative;
-        overflow: hidden;
-        min-width: 0;
-        border-radius: 18px;
-        background: #0d1118;
-      }
-      .video-scene {
-        position: absolute;
-        inset: 0;
+        height: calc(100% - 44px);
         overflow: hidden;
         background:
-          radial-gradient(circle at 26% 24%, rgba(63, 213, 232, .26), transparent 24%),
-          radial-gradient(circle at 72% 45%, rgba(255, 49, 90, .2), transparent 28%),
-          linear-gradient(135deg, #141b25, #0c1018 62%, #161827);
+          radial-gradient(circle at 22% 18%, rgba(255, 28, 88, .48), transparent 44%),
+          radial-gradient(circle at 64% 68%, rgba(14, 165, 233, .42), transparent 50%),
+          linear-gradient(135deg, #160a18 0%, #091022 55%, #071326 100%);
       }
-      .scene-grid {
+      .player-stage.has-yt-bar .video-canvas {
+        height: calc(100% - 56px);
+      }
+      .video-glow {
         position: absolute;
         inset: 0;
-        opacity: .2;
-        background-image: linear-gradient(rgba(255, 255, 255, .12) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .12) 1px, transparent 1px);
-        background-size: 46px 46px;
+        background: radial-gradient(circle at 48% 50%, rgba(255, 255, 255, .06), transparent 60%);
+        pointer-events: none;
+      }
+      .scene-brand {
+        position: absolute;
+        top: 52px;
+        left: 62px;
+      }
+      .scene-copy {
+        position: absolute;
+        top: 146px;
+        left: 62px;
+        width: 490px;
+      }
+      .scene-copy h2 {
+        margin: 0;
+        font-size: 56px;
+        font-weight: 800;
+        letter-spacing: -.02em;
+        line-height: 1.04;
+      }
+      .scene-copy p {
+        margin: 18px 0 0;
+        color: rgba(247, 248, 251, .84);
+        font-size: 24px;
+        line-height: 1.32;
       }
       .play-mark {
         position: absolute;
-        top: 50%;
+        top: 47%;
         left: 50%;
-        width: 120px;
-        height: 120px;
+        width: 104px;
+        height: 104px;
         border-radius: 50%;
-        background: rgba(255, 255, 255, .1);
+        background: rgba(255, 255, 255, .14);
+        border: 1px solid rgba(255, 255, 255, .14);
         transform: translate(-50%, -50%);
+      }
+      /* Offset play button slightly left on full YouTube mockup so popup callouts stay clear */
+      .player-stage.has-yt-bar .play-mark {
+        left: 44%;
       }
       .play-mark::after {
         position: absolute;
-        top: 34px;
-        left: 45px;
+        top: 29px;
+        left: 40px;
         content: "";
-        border-top: 26px solid transparent;
-        border-bottom: 26px solid transparent;
-        border-left: 40px solid rgba(255, 255, 255, .92);
+        border-top: 22px solid transparent;
+        border-bottom: 22px solid transparent;
+        border-left: 34px solid rgba(255, 255, 255, .94);
       }
-      .scene-panel {
+
+      .yt-controls-wrap {
         position: absolute;
-        border-radius: 24px;
-        background: rgba(255, 255, 255, .1);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 18px 26px 14px;
+        background: linear-gradient(180deg, transparent, rgba(4, 6, 12, .92) 45%);
       }
-      .scene-panel.one {
-        right: 48px;
-        bottom: 70px;
-        width: 150px;
-        height: 72px;
-      }
-      .scene-panel.two {
-        left: 42px;
-        top: 48px;
-        width: 190px;
-        height: 88px;
-      }
-      .video-widget {
-        position: absolute;
-        right: 32px;
-        bottom: 76px;
-        width: 104px;
-        padding: 14px 16px;
-        border-radius: 14px;
-        background: rgba(16, 18, 24, .72);
-        box-shadow: 0 18px 36px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .1);
-      }
-      .video-widget span {
-        display: block;
-        color: var(--quiet);
-        font-size: 10px;
-        font-weight: 740;
-        letter-spacing: .06em;
-        text-transform: uppercase;
-      }
-      .video-widget strong {
-        display: block;
-        margin-top: 4px;
-        font-size: 25px;
-        line-height: 1;
-      }
-      .video-widget i,
-      .video-toast i {
-        display: block;
-        height: 4px;
-        margin-top: 12px;
+      .yt-scrub {
+        height: 5px;
         border-radius: 999px;
-        background: linear-gradient(90deg, #fff 48%, rgba(255, 255, 255, .18) 48%);
+        background: rgba(255, 255, 255, .24);
       }
+      .yt-scrub-fill {
+        position: relative;
+        display: block;
+        width: 34%;
+        height: 100%;
+        border-radius: inherit;
+        background: #ff0033;
+      }
+      .yt-scrub-knob {
+        position: absolute;
+        right: -7px;
+        top: -5px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #ff0033;
+        box-shadow: 0 0 12px rgba(255, 0, 51, .8);
+      }
+      .yt-controls-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 12px;
+      }
+      .yt-ctrl-left, .yt-ctrl-right {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: #f8fafc;
+      }
+      .yt-ctrl-left svg, .yt-ctrl-right svg {
+        width: 22px;
+        height: 22px;
+        display: block;
+      }
+      .yt-time {
+        font-size: 14px;
+        font-weight: 600;
+        color: rgba(248, 250, 252, .9);
+        white-space: nowrap;
+      }
+      /* Keep all player bar icons on a single clean line in narrower marquee promo player */
+      .asset-promo-wide .yt-controls-wrap { padding: 14px 18px 12px; }
+      .asset-promo-wide .yt-ctrl-left,
+      .asset-promo-wide .yt-ctrl-right { gap: 10px; }
+      .asset-promo-wide .yt-ctrl-left svg,
+      .asset-promo-wide .yt-ctrl-right svg { width: 17px; height: 17px; }
+      .asset-promo-wide .yt-time { font-size: 12px; }
+      .asset-promo-wide .yt-pause-pill { width: 28px; height: 21px; font-size: 10px; }
+      .asset-promo-wide .yt-cc-box { width: 20px; height: 15px; }
+      .asset-promo-wide .inline-speed-pill { gap: 6px; padding: 3px 8px; font-size: 12px; }
+      .asset-promo-wide .inline-speed-pill span { width: 17px; height: 17px; }
+      .asset-promo-wide .inline-speed-pill b { font-size: 12px; }
+      .yt-pause-pill {
+        display: inline-grid;
+        place-items: center;
+        width: 34px;
+        height: 24px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .14);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+      }
+      .yt-cc-box {
+        width: 24px;
+        height: 17px;
+        border: 2px solid rgba(255, 255, 255, .85);
+        border-radius: 3px;
+      }
+      .inline-speed-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(20, 24, 38, .92);
+        border: 1.5px solid rgba(168, 85, 247, .65);
+        box-shadow: 0 0 16px rgba(168, 85, 247, .3);
+        font-size: 14px;
+      }
+      .inline-speed-pill span {
+        display: grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .12);
+        font-weight: 700;
+      }
+      .inline-speed-pill b {
+        font-size: 14px;
+        font-weight: 800;
+        color: #fff;
+      }
+
       .video-toast {
         position: absolute;
-        left: 50%;
-        top: 50%;
-        width: 144px;
-        padding: 16px;
-        border-radius: 16px;
-        background: rgba(13, 15, 20, .72);
-        box-shadow: 0 20px 42px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .1);
+        left: 35%;
+        top: 49%;
+        width: 196px;
+        padding: 20px 22px;
+        border-radius: 20px;
+        background: rgba(14, 17, 26, .88);
         transform: translate(-50%, -50%);
         text-align: center;
       }
       .video-toast strong {
         display: block;
-        font-size: 32px;
+        font-size: 42px;
+        font-weight: 820;
         line-height: 1;
       }
       .video-toast span {
         display: block;
         margin-top: 8px;
         color: var(--muted);
-        font-size: 12px;
-      }
-      .player-line {
-        position: absolute;
-        right: 24px;
-        bottom: 28px;
-        left: 24px;
-        height: 5px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, .16);
-      }
-      .player-line span {
-        display: block;
-        width: 48%;
-        height: 100%;
-        border-radius: inherit;
-        background: var(--accent);
-      }
-      .video-sidebar {
-        display: grid;
-        align-content: start;
-        gap: 12px;
-      }
-      .video-sidebar b {
-        color: var(--muted);
         font-size: 13px;
       }
-      .video-sidebar i {
-        height: 54px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, .08);
+      .video-toast i {
+        display: block;
+        height: 5px;
+        margin-top: 14px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent) 44%, rgba(255, 255, 255, .18) 44%);
       }
 
       .popup-mock {
         position: absolute;
         width: 356px;
         overflow: hidden;
-        padding: 10px;
-        border-radius: 26px;
+        padding: 12px;
+        border-radius: 24px;
         background:
           linear-gradient(180deg, rgba(255, 255, 255, .05), transparent),
-          rgba(14, 16, 22, .94);
-        box-shadow: 0 32px 72px rgba(0, 0, 0, .42), inset 0 0 0 1px rgba(255, 255, 255, .11);
+          rgba(13, 16, 25, .95);
       }
       .popup-top {
         display: grid;
-        grid-template-columns: 40px 1fr 46px;
+        grid-template-columns: 38px 1fr 48px;
         align-items: center;
-        height: 58px;
+        height: 54px;
         padding: 0 10px;
         gap: 10px;
-        border-radius: 18px;
-        background: linear-gradient(90deg, rgba(255, 49, 90, .14), rgba(63, 213, 232, .08));
+        border-radius: 16px;
+        background: linear-gradient(90deg, rgba(255, 42, 95, .16), rgba(56, 214, 245, .08));
       }
       .popup-logo,
       .compact-logo {
@@ -697,15 +993,16 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
       .popup-top b {
         display: block;
         font-size: 16px;
-        line-height: 1;
+        line-height: 1.05;
       }
       .popup-top span {
         display: flex;
         align-items: center;
-        margin-top: 5px;
+        margin-top: 4px;
         gap: 5px;
-        color: var(--muted);
+        color: var(--green);
         font-size: 11px;
+        font-weight: 600;
       }
       .popup-top span i {
         width: 7px;
@@ -715,14 +1012,15 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
       }
       .mock-toggle {
         width: 46px;
-        height: 28px;
+        height: 26px;
         border-radius: 999px;
         background: var(--accent);
+        box-shadow: 0 0 14px rgba(255, 42, 95, .45);
       }
       .mock-toggle::after {
         display: block;
-        width: 22px;
-        height: 22px;
+        width: 20px;
+        height: 20px;
         margin: 3px 3px 3px auto;
         border-radius: 50%;
         background: #fff;
@@ -734,12 +1032,12 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
         gap: 4px;
         margin-top: 10px;
         padding: 4px;
-        border-radius: 14px;
-        background: rgba(255, 255, 255, .05);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, .06);
       }
       .popup-tabs span {
-        padding: 10px 4px;
-        border-radius: 10px;
+        padding: 9px 4px;
+        border-radius: 9px;
         color: var(--muted);
         font-size: 10px;
         font-weight: 700;
@@ -747,7 +1045,7 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
       }
       .popup-tabs .active {
         color: var(--text);
-        background: rgba(255, 255, 255, .12);
+        background: rgba(255, 255, 255, .14);
       }
       .popup-speed-panel {
         display: grid;
@@ -755,50 +1053,59 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
         align-items: center;
         justify-items: center;
         margin-top: 10px;
-        padding: 20px 14px;
-        border-radius: 18px;
-        background: rgba(255, 255, 255, .045);
+        padding: 16px 12px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, .05);
       }
       .popup-speed-panel button,
       .compact-body button {
         display: grid;
-        width: 46px;
-        height: 46px;
-        border: 0;
+        width: 44px;
+        height: 44px;
+        border: 1px solid rgba(255, 255, 255, .12);
         border-radius: 50%;
         place-items: center;
         color: var(--text);
         background: rgba(255, 255, 255, .1);
         font-size: 22px;
       }
+      .popup-subhead {
+        display: flex;
+        justify-content: space-between;
+        margin: 10px 2px 6px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .popup-subhead em { font-style: normal; color: var(--text); font-weight: 600; }
       .popup-preset-grid {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-        margin-top: 10px;
+        gap: 7px;
       }
       .popup-preset-grid span {
-        padding: 12px 0;
-        border-radius: 12px;
+        padding: 10px 0;
+        border-radius: 10px;
         background: rgba(255, 255, 255, .08);
-        color: var(--muted);
+        color: var(--text);
         font-size: 12px;
+        font-weight: 650;
         text-align: center;
       }
       .popup-preset-grid .active {
         color: #fff;
         background: var(--accent);
+        box-shadow: 0 0 16px rgba(255, 42, 95, .45);
       }
       .popup-now,
       .popup-row,
       .toggle-tile,
       .popup-metrics div {
-        border-radius: 14px;
+        border-radius: 13px;
         background: rgba(255, 255, 255, .065);
       }
       .popup-now {
         margin-top: 10px;
-        padding: 14px;
+        padding: 12px 14px;
       }
       .popup-now div {
         display: flex;
@@ -806,23 +1113,16 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
         color: var(--muted);
         font-size: 11px;
       }
-      .popup-now b {
-        color: var(--text);
-        font-size: 12px;
-      }
-      .popup-now p {
-        margin: 10px 0;
-        font-size: 13px;
-        font-weight: 690;
-      }
+      .popup-now b { color: var(--text); font-size: 12px; }
+      .popup-now p { margin: 8px 0; font-size: 12px; font-weight: 650; }
       .mini-progress {
         height: 5px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, .12);
+        background: rgba(255, 255, 255, .14);
       }
       .mini-progress i {
         display: block;
-        width: 42%;
+        width: 44%;
         height: 100%;
         border-radius: inherit;
         background: var(--accent);
@@ -834,37 +1134,32 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
         justify-content: space-between;
         color: var(--muted);
       }
-      .popup-list-head {
-        margin: 14px 4px 10px;
-      }
+      .popup-list-head { margin: 12px 4px 8px; }
       .popup-list-head b,
-      .panel-title b {
-        color: var(--text);
-        font-size: 15px;
-      }
+      .panel-title b { color: var(--text); font-size: 15px; }
       .popup-list-head span,
-      .panel-title span {
-        font-size: 12px;
-      }
+      .panel-title span { font-size: 12px; }
       .popup-row {
         display: grid;
         grid-template-columns: 1fr auto;
         align-items: center;
-        margin-top: 8px;
-        padding: 12px;
+        margin-top: 7px;
+        padding: 10px 12px;
         gap: 10px;
       }
-      .popup-row span,
-      .toggle-tile span {
-        font-size: 13px;
-        font-weight: 710;
+      .popup-row.highlight-row,
+      .shortcut-line.highlight-row {
+        border: 1px solid rgba(255, 42, 95, .55);
+        background: rgba(255, 42, 95, .12);
       }
+      .popup-row span,
+      .toggle-tile span { font-size: 12px; font-weight: 710; }
       .popup-row small,
       .toggle-tile small,
       .setting-focus-row small,
       .shortcut-line small {
         display: block;
-        margin-top: 4px;
+        margin-top: 3px;
         color: var(--muted);
         font-size: 11px;
         font-weight: 450;
@@ -878,418 +1173,355 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
         display: grid;
         grid-template-columns: 34px 1fr;
         align-items: center;
-        min-height: 62px;
+        min-height: 60px;
         padding: 10px;
         gap: 10px;
       }
       .toggle-tile i {
+        position: relative;
         width: 34px;
         height: 20px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, .16);
+        background: rgba(255, 255, 255, .18);
       }
-      .toggle-tile i.on {
-        background: var(--accent);
+      .toggle-tile i::after {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        content: "";
       }
+      .toggle-tile i.on { background: var(--accent); }
+      .toggle-tile i.on::after { left: 17px; }
       .popup-metrics {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
       }
-      .popup-metrics div {
-        padding: 14px;
-      }
-      .popup-metrics span {
-        display: block;
-        color: var(--muted);
-        font-size: 11px;
-      }
-      .popup-metrics strong {
-        display: block;
-        margin-top: 6px;
-        font-size: 20px;
-      }
+      .popup-metrics div { padding: 12px; }
+      .popup-metrics span { display: block; color: var(--muted); font-size: 11px; }
+      .popup-metrics strong { display: block; margin-top: 5px; font-size: 20px; }
       .popup-bars {
         display: flex;
         align-items: end;
-        height: 86px;
+        height: 82px;
         margin-top: 10px;
-        padding: 14px;
-        gap: 12px;
+        padding: 12px;
+        gap: 10px;
         border-radius: 14px;
-        background: rgba(255, 255, 255, .045);
+        background: rgba(255, 255, 255, .05);
       }
       .popup-bars i {
         flex: 1;
-        border-radius: 999px 999px 0 0;
+        border-radius: 7px 7px 3px 3px;
         background: linear-gradient(180deg, var(--cyan), var(--accent));
       }
 
       .compact-control {
         position: absolute;
-        width: 224px;
+        width: 214px;
         padding: 10px;
         border-radius: 22px;
-        background: rgba(14, 16, 22, .95);
-        box-shadow: 0 28px 58px rgba(0, 0, 0, .38), inset 0 0 0 1px rgba(255, 255, 255, .1);
+        background: rgba(13, 16, 25, .96);
       }
       .compact-head {
         display: grid;
-        grid-template-columns: 34px 1fr 36px;
+        grid-template-columns: 32px 1fr 34px;
         align-items: center;
         gap: 8px;
       }
-      .compact-head span {
-        font-size: 13px;
-        font-weight: 760;
-      }
+      .compact-head span { font-size: 13px; font-weight: 780; }
       .compact-head i {
-        width: 36px;
-        height: 22px;
+        position: relative;
+        width: 34px;
+        height: 20px;
         border-radius: 999px;
         background: var(--accent);
       }
+      .compact-head i::after {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        content: "";
+      }
       .compact-body {
         display: grid;
-        grid-template-columns: 38px 1fr 38px;
+        grid-template-columns: 36px 1fr 36px;
         align-items: center;
         justify-items: center;
-        margin-top: 12px;
+        margin-top: 10px;
       }
-      .compact-body .speed-gauge {
-        width: 96px;
-        height: 96px;
-      }
-      .compact-body .speed-gauge strong {
-        font-size: 29px;
-      }
-      .compact-body .speed-gauge span {
-        font-size: 9px;
-      }
-      .compact-body button {
-        width: 38px;
-        height: 38px;
-      }
+      .compact-body .speed-gauge { width: 96px; height: 96px; padding: 8px; }
+      .compact-body .speed-gauge strong { font-size: 25px; }
+      .compact-body .speed-gauge span { font-size: 8.5px; margin-top: 3px; }
+      .compact-body button { width: 36px; height: 36px; }
       .compact-presets {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 6px;
-        margin-top: 12px;
+        margin-top: 10px;
       }
       .compact-presets span {
-        padding: 8px 0;
+        padding: 7px 0;
         border-radius: 9px;
         background: rgba(255, 255, 255, .08);
         color: var(--muted);
         font-size: 10px;
+        font-weight: 650;
         text-align: center;
       }
-      .compact-presets .active {
-        color: #fff;
-        background: var(--accent);
-      }
+      .compact-presets .active { color: #fff; background: var(--accent); }
 
       .shortcut-panel,
       .settings-focus-panel,
       .analytics-dashboard {
         position: absolute;
-        padding: 22px;
+        padding: 18px 20px;
         border-radius: 24px;
-        background: rgba(15, 17, 24, .9);
-        box-shadow: 0 28px 64px rgba(0, 0, 0, .32), inset 0 0 0 1px rgba(255, 255, 255, .08);
+        background: rgba(13, 16, 25, .94);
       }
       .search-pill {
-        margin-top: 18px;
-        padding: 14px 16px;
-        border-radius: 14px;
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 12px;
         color: var(--quiet);
         background: rgba(255, 255, 255, .07);
+        font-size: 13px;
       }
       .shortcut-line {
         display: grid;
         grid-template-columns: 1fr auto;
         align-items: center;
-        margin-top: 10px;
-        padding: 14px 16px;
-        gap: 12px;
-        border-radius: 14px;
+        margin-top: 8px;
+        padding: 11px 14px;
+        gap: 10px;
+        border-radius: 13px;
         background: rgba(255, 255, 255, .065);
       }
-      .shortcut-line span {
-        font-size: 16px;
-        font-weight: 720;
-      }
+      .shortcut-line span { font-size: 15px; font-weight: 720; }
 
       .domain-pill {
         display: inline-flex;
-        margin-top: 18px;
-        padding: 10px 14px;
+        margin-top: 14px;
+        padding: 9px 14px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, .08);
-        font-size: 16px;
+        background: rgba(56, 214, 245, .14);
+        border: 1px solid rgba(56, 214, 245, .4);
+        color: #fff;
+        font-size: 15px;
         font-weight: 720;
       }
       .select-row,
       .setting-focus-row {
-        margin-top: 14px;
-        border-radius: 16px;
+        margin-top: 12px;
+        border-radius: 15px;
         background: rgba(255, 255, 255, .065);
       }
-      .select-row {
-        padding: 16px;
-      }
-      .select-row span {
-        display: block;
-        color: var(--muted);
-        font-size: 13px;
-      }
-      .select-row b {
-        display: block;
-        margin-top: 7px;
-        font-size: 17px;
-      }
+      .select-row { padding: 14px 16px; }
+      .select-row span { display: block; color: var(--muted); font-size: 12px; }
+      .select-row b { display: block; margin-top: 5px; font-size: 16px; }
       .host-list {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        margin-top: 14px;
+        margin-top: 12px;
         gap: 10px;
       }
       .host-list i {
-        padding: 14px;
-        border-radius: 14px;
+        padding: 13px;
+        border-radius: 13px;
         color: var(--muted);
-        background: rgba(255, 255, 255, .045);
+        background: rgba(255, 255, 255, .055);
         font-style: normal;
+        font-size: 13px;
       }
       .setting-focus-row {
         display: grid;
-        grid-template-columns: 40px 1fr;
+        grid-template-columns: 42px 1fr;
         align-items: center;
-        min-height: 72px;
-        padding: 14px;
+        min-height: 66px;
+        padding: 12px 14px;
         gap: 14px;
       }
       .setting-focus-row i {
-        width: 40px;
+        position: relative;
+        width: 42px;
         height: 24px;
         border-radius: 999px;
+        background: rgba(255, 255, 255, .18);
+      }
+      .setting-focus-row i::after {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        content: "";
+      }
+      .setting-focus-row i.on {
         background: var(--accent);
+        box-shadow: 0 0 12px rgba(255, 42, 95, .4);
       }
-      .setting-focus-row span {
-        font-size: 17px;
-        font-weight: 740;
-      }
+      .setting-focus-row i.on::after { left: 21px; }
+      .setting-focus-row span { font-size: 16px; font-weight: 740; }
 
       .analytics-layout {
         display: grid;
-        grid-template-columns: 170px 1fr;
+        grid-template-columns: 168px 1fr;
         align-items: center;
-        margin-top: 20px;
+        margin-top: 18px;
         gap: 24px;
       }
       .large-ring {
         display: grid;
-        width: 170px;
-        height: 170px;
+        width: 168px;
+        height: 168px;
         padding: 16px;
         border-radius: 50%;
         place-items: center;
-        align-content: center;
-        background: conic-gradient(var(--accent) 0 258deg, rgba(255, 255, 255, .1) 258deg 360deg);
+        background: conic-gradient(var(--accent) 0 248deg, rgba(255, 255, 255, .12) 248deg 360deg);
+        box-shadow: 0 0 28px rgba(255, 42, 95, .22);
       }
-      .large-ring::before {
-        position: absolute;
-        content: "";
-      }
-      .large-ring strong {
-        display: block;
+      .large-ring-inner {
+        display: grid;
         width: 100%;
-        padding-top: 50px;
+        height: 100%;
         border-radius: 50%;
-        font-size: 40px;
-        line-height: 1;
-        text-align: center;
+        place-items: center;
+        align-content: center;
+        background: #141824;
       }
-      .large-ring span {
+      .large-ring-inner strong {
         display: block;
-        width: 100%;
-        margin-top: 8px;
+        font-size: 38px;
+        font-weight: 820;
+        line-height: 1;
+      }
+      .large-ring-inner span {
+        display: block;
+        margin-top: 6px;
         color: var(--muted);
-        font-size: 15px;
-        text-align: center;
+        font-size: 13px;
       }
-      .analytics-copy h3 {
-        margin: 0;
-        font-size: 30px;
-        line-height: 1.06;
-      }
-      .analytics-copy p {
-        margin: 12px 0 0;
-        color: var(--muted);
-        font-size: 18px;
-        line-height: 1.36;
-      }
+      .analytics-copy h3 { margin: 0; font-size: 28px; line-height: 1.08; }
+      .analytics-copy p { margin: 10px 0 0; color: var(--muted); font-size: 17px; line-height: 1.36; }
       .bar-chart {
         display: grid;
         grid-template-columns: repeat(6, 1fr);
         align-items: end;
-        height: 106px;
-        margin-top: 20px;
+        height: 122px;
+        margin-top: 16px;
         gap: 14px;
       }
+      /* Flex column ensures percentage heights resolve against full chart height */
       .bar-chart div {
-        display: grid;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
         height: 100%;
-        align-items: end;
-        gap: 9px;
+        gap: 8px;
       }
       .bar-chart i {
         display: block;
-        min-height: 18px;
-        border-radius: 999px 999px 4px 4px;
+        width: 100%;
+        min-height: 14px;
+        border-radius: 9px 9px 4px 4px;
         background: linear-gradient(180deg, var(--cyan), var(--accent));
       }
-      .bar-chart span {
-        color: var(--muted);
-        font-size: 12px;
-        text-align: center;
-      }
+      .bar-chart span { color: var(--muted); font-size: 12px; text-align: center; }
       .metric-strip {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 12px;
-        margin-top: 16px;
+        margin-top: 14px;
       }
-      .metric-strip div {
-        padding: 16px;
-        border-radius: 16px;
-        background: rgba(255, 255, 255, .065);
-      }
-      .metric-strip span {
-        display: block;
-        color: var(--muted);
-        font-size: 13px;
-      }
-      .metric-strip b {
-        display: block;
-        margin-top: 6px;
-        font-size: 24px;
-      }
+      .metric-strip div { padding: 14px; border-radius: 15px; background: rgba(255, 255, 255, .065); }
+      .metric-strip span { display: block; color: var(--muted); font-size: 12px; }
+      .metric-strip b { display: block; margin-top: 5px; font-size: 23px; }
 
-      .asset-promo-small .brand-lockup {
-        position: absolute;
-        top: 24px;
-        left: 24px;
-      }
+      .asset-promo-small .brand-lockup { position: absolute; top: 24px; left: 22px; }
       .asset-promo-small h1 {
         position: absolute;
-        top: 78px;
-        left: 24px;
-        width: 168px;
+        top: 76px;
+        left: 22px;
+        width: 172px;
         font-size: 30px;
-        line-height: 1.04;
+        line-height: 1.05;
       }
-      .asset-promo-wide .brand-lockup {
+      .promo-tag {
         position: absolute;
-        top: 62px;
-        left: 76px;
+        left: 22px;
+        bottom: 24px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 760;
+        background: rgba(13, 16, 25, .9);
+        border: 1.5px solid rgba(56, 214, 245, .65);
+        box-shadow: 0 0 16px rgba(56, 214, 245, .25);
       }
-      .asset-promo-wide h1 {
-        position: absolute;
-        top: 178px;
-        left: 76px;
-        width: 500px;
-      }
-      .asset-promo-wide .subcopy {
-        position: absolute;
-        top: 314px;
-        left: 76px;
-        width: 460px;
-      }
-      .asset-main .brand-lockup {
-        position: absolute;
-        top: 64px;
-        left: 72px;
-      }
-      .asset-main h1 {
-        position: absolute;
-        top: 174px;
-        left: 72px;
-        width: 580px;
-      }
-      .asset-main .subcopy {
-        position: absolute;
-        top: 366px;
-        left: 72px;
-        width: 560px;
-      }
+
+      .asset-promo-wide .brand-lockup { position: absolute; top: 44px; left: 56px; }
+      .asset-promo-wide h1 { position: absolute; top: 132px; left: 56px; width: 396px; font-size: 46px; }
+      .asset-promo-wide .subcopy { position: absolute; top: 196px; left: 56px; width: 392px; font-size: 19px; }
+
+      .asset-main .brand-lockup { position: absolute; top: 54px; left: 68px; }
+      .asset-main h1 { position: absolute; top: 148px; left: 68px; width: 520px; }
+      .asset-main .subcopy { position: absolute; top: 282px; left: 68px; width: 490px; font-size: 22px; }
+
       .feature-rail {
         position: absolute;
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 16px;
       }
-      .feature-rail.three {
-        grid-template-columns: repeat(3, 1fr);
-      }
-      .section-title {
-        position: absolute;
-      }
-      .section-title h1 {
-        position: static;
-        width: auto;
-      }
+      .feature-rail.three { grid-template-columns: repeat(3, 1fr); }
+      .section-title { position: absolute; }
+      .section-title h1 { position: static; width: auto; }
       .section-title p {
-        margin-top: 16px;
+        margin-top: 14px;
         color: var(--muted);
-        font-size: 25px;
+        font-size: 23px;
         line-height: 1.34;
       }
-      .asset-overlay .video-toast {
-        left: 42%;
-        top: 57%;
-        width: 176px;
-        padding: 20px 22px;
-        border-radius: 18px;
-      }
-      .asset-overlay .video-toast strong {
-        font-size: 40px;
-      }
-      .asset-overlay .video-toast span {
-        font-size: 13px;
-      }
+
       .compare-grid {
         position: absolute;
-        left: 72px;
-        right: 72px;
-        top: 232px;
+        left: 68px;
+        right: 68px;
+        top: 230px;
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 24px;
       }
       .compare-card {
-        padding: 28px;
+        padding: 26px;
         border-radius: 24px;
         background: var(--panel);
         border: 1px solid var(--line);
-        box-shadow: 0 22px 48px rgba(0, 0, 0, .3);
+        box-shadow: 0 22px 48px rgba(0, 0, 0, .35);
       }
       .compare-card.after {
-        border-color: rgba(255, 49, 90, .38);
         background:
-          radial-gradient(circle at 100% 0%, rgba(255, 49, 90, .14), transparent 55%),
+          radial-gradient(circle at 100% 0%, rgba(255, 42, 95, .18), transparent 55%),
+          radial-gradient(circle at 0% 100%, rgba(56, 214, 245, .14), transparent 55%),
           var(--panel-strong);
       }
       .compare-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 20px;
+        margin-bottom: 18px;
       }
-      .compare-head b {
-        font-size: 22px;
-        font-weight: 760;
-      }
+      .compare-head b { font-size: 22px; font-weight: 780; }
       .compare-head span {
         padding: 6px 12px;
         border-radius: 999px;
@@ -1299,21 +1531,18 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
         color: var(--muted);
       }
       .compare-card.after .compare-head span {
-        background: rgba(53, 217, 157, .16);
+        background: rgba(53, 217, 157, .18);
         color: var(--green);
       }
-      .compare-list {
-        display: grid;
-        gap: 14px;
-      }
+      .compare-list { display: grid; gap: 13px; }
       .compare-item {
         display: grid;
         grid-template-columns: 28px 1fr;
         align-items: start;
         gap: 14px;
-        padding: 16px;
-        border-radius: 16px;
-        background: rgba(255, 255, 255, .045);
+        padding: 15px;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, .05);
       }
       .compare-badge {
         display: grid;
@@ -1327,20 +1556,11 @@ const frame = ({ id, width, height, transparent = false, body }) => `<!doctype h
         color: var(--muted);
       }
       .compare-card.after .compare-badge {
-        background: rgba(255, 49, 90, .2);
+        background: rgba(255, 42, 95, .24);
         color: var(--accent);
       }
-      .compare-item strong {
-        display: block;
-        font-size: 18px;
-        font-weight: 720;
-      }
-      .compare-item p {
-        margin: 5px 0 0;
-        color: var(--muted);
-        font-size: 14px;
-        line-height: 1.35;
-      }
+      .compare-item strong { display: block; font-size: 17px; font-weight: 720; }
+      .compare-item p { margin: 5px 0 0; color: var(--muted); font-size: 14px; line-height: 1.32; }
     </style>
   </head>
   <body>
@@ -1385,8 +1605,8 @@ const assets = [
     body: `
       ${brandBlock("small", "SpeedMint")}
       <h1>Break the 2x<br>speed limit</h1>
-      ${browserMock({ style: "right:-150px;top:46px;width:318px;height:212px;", className: "no-sidebar", sidebar: false })}
-      ${compactControl("right:16px;top:58px;")}
+      <div class="promo-tag">0.25x – 10x Hotkeys</div>
+      ${compactControl("right:18px;top:24px;")}
     `
   },
   {
@@ -1396,11 +1616,11 @@ const assets = [
     out: path.join("store-assets", "promo-1400x560.png"),
     body: `
       ${brandBlock()}
-      <h1 style="top:164px;font-size:52px;width:540px;">Break the 2x limit</h1>
-      <p class="subcopy" style="top:234px;width:520px;">0.25x to 10x on any HTML5 video. Instant hotkeys, Hold X boost, and per-site memory.</p>
-      ${browserMock({ style: "right:138px;top:62px;width:580px;height:406px;", className: "no-sidebar", sidebar: false })}
-      ${popupMock("control", "right:76px;top:42px;width:332px;")}
-      <div class="feature-rail three" style="left:76px;bottom:32px;width:674px;">
+      <h1>Break the 2x limit</h1>
+      <p class="subcopy">0.25x to 10x on any HTML5 video. Instant hotkeys, Hold X boost, and per-site memory.</p>
+      ${playerStage({ style: "left:474px;top:40px;width:536px;height:356px;", inlineRate: "2.5x", showCenterPlay: true })}
+      ${popupMock({ variant: "control", style: "right:44px;top:24px;width:324px;", showControlsRow: true })}
+      <div class="feature-rail three" style="left:56px;bottom:32px;width:954px;">
         ${featureCard({ title: "0.25x to 10x", text: "Bypass 2x player caps", tone: "violet" })}
         ${featureCard({ title: "Hold X boost", text: "2x while held, auto-restore", tone: "cyan" })}
         ${featureCard({ title: "Auto memory", text: "Per-site & channel rules", tone: "green" })}
@@ -1414,11 +1634,11 @@ const assets = [
     out: path.join("store-assets", "promo-1280x800.png"),
     body: `
       ${brandBlock()}
-      <h1 style="width:500px;font-size:54px;">Break the 2x limit on any video</h1>
-      <p class="subcopy" style="width:490px;">0.25x to 10x control with instant hotkeys,<br>auto site memory, and a zero-clutter HUD.</p>
-      ${browserMock({ style: "right:98px;top:116px;width:580px;height:424px;", className: "no-sidebar", sidebar: false })}
-      ${popupMock("control", "right:78px;top:96px;width:350px;")}
-      <div class="feature-rail" style="left:72px;right:72px;bottom:64px;">
+      <h1>Break the 2x limit<br>on any video</h1>
+      <p class="subcopy">0.25x to 10x control with instant hotkeys, auto site memory, and a zero-clutter HUD.</p>
+      ${playerStage({ style: "left:68px;top:402px;width:760px;height:242px;", inlineRate: "2.5x", showCenterPlay: true })}
+      ${popupMock({ variant: "control", style: "right:68px;top:60px;width:356px;" })}
+      <div class="feature-rail" style="left:68px;right:68px;bottom:40px;">
         ${featureCard({ title: "0.25x to 10x", text: "Override native 2x caps" })}
         ${featureCard({ title: "Hold X boost", text: "Speed up & auto-restore", tone: "green" })}
         ${featureCard({ title: "Site memory", text: "Per-site & YouTube channel", tone: "cyan" })}
@@ -1432,17 +1652,31 @@ const assets = [
     height: 800,
     out: path.join("store-assets", "screenshot-01-control-1280x800.png"),
     body: `
-      <div class="section-title" style="left:72px;top:78px;width:620px;">
-        <h1>Bypass the 2x playback cap</h1>
-        <p>Most players stop at 2x. Jump from 0.25x to 10x with 0.25x precision on any HTML5 video.</p>
-      </div>
-      ${browserMock({ style: "left:72px;top:304px;width:642px;height:346px;" })}
-      ${popupMock("control", "right:92px;top:118px;width:342px;")}
-      <div class="feature-rail three" style="left:120px;bottom:56px;width:714px;">
-        ${featureCard({ title: "Override native", text: "Beats YouTube 2x cap" })}
-        ${featureCard({ title: "Domain memory", text: "Saved for video.example", tone: "cyan" })}
-        ${featureCard({ title: "Fast presets", text: "0.25x through 10x", tone: "green" })}
-      </div>
+      ${playerStage({
+        style: "left:16px;top:16px;width:1248px;height:698px;",
+        className: "has-yt-bar",
+        chrome: "youtube",
+        inlineRate: "2.5x",
+        showCenterPlay: true,
+        brandInScene: true,
+        heroText: "Control speed on<br>any HTML5 video",
+        heroSub: "Shortcuts, gestures, smart rules,<br>and fullscreen HUD feedback."
+      })}
+      ${popupMock({ variant: "control", style: "right:134px;top:88px;width:352px;" })}
+      ${calloutBadge({ text: "Click Extension<br>Icon", tone: "amber", style: "right:192px;top:12px;padding:7px 14px;font-size:14px;" })}
+      ${calloutBadge({ text: "Decrease<br>Speed", tone: "violet", style: "left:656px;top:246px;font-size:14px;" })}
+      ${calloutBadge({ text: "Increase<br>Speed", tone: "violet", style: "right:14px;top:246px;font-size:14px;" })}
+      ${calloutBadge({ text: "Quick<br>Presets", tone: "yellow", style: "right:14px;top:406px;font-size:14px;" })}
+      ${calloutBadge({ text: "Current<br>Status", tone: "violet", style: "right:14px;top:528px;font-size:14px;" })}
+      ${calloutBadge({ text: "Speed Indicator<small>(showing current speed)</small>", tone: "pink", style: "left:744px;bottom:14px;" })}
+      ${arrowLayer(1280, 800, `
+        <path d="M1086 44 Q1112 46 1122 44" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
+        <path d="M754 274 Q790 270 818 286" stroke="#a855f7" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-violet)"/>
+        <path d="M1164 274 Q1142 270 1122 286" stroke="#a855f7" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-violet)"/>
+        <path d="M1164 430 Q1142 426 1124 432" stroke="#eab308" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-yellow)"/>
+        <path d="M1164 554 Q1142 548 1124 556" stroke="#a855f7" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-violet)"/>
+        <path d="M946 724 Q996 712 1038 696" stroke="#ff315a" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-pink)"/>
+      `)}
     `
   },
   {
@@ -1451,17 +1685,23 @@ const assets = [
     height: 800,
     out: path.join("store-assets", "screenshot-02-shortcuts-1280x800.png"),
     body: `
-      ${shortcutPanel("left:80px;top:112px;width:430px;height:566px;")}
-      <div class="section-title" style="left:580px;top:108px;width:560px;">
+      ${shortcutPanel("left:58px;top:68px;width:404px;height:664px;")}
+      <div class="section-title" style="left:618px;top:82px;width:596px;">
         <h1>Zero-friction keyboard control</h1>
-        <p>Stop digging into player menus. Control speed mid-video without breaking focus.</p>
+        <p>Control playback speed mid-video without digging into menus or losing focus.</p>
       </div>
-      <div class="feature-rail" style="left:580px;top:330px;width:560px;grid-template-columns:1fr;gap:12px;">
+      <div class="feature-rail" style="left:618px;top:292px;width:596px;grid-template-columns:1fr;gap:14px;">
         ${featureCard({ title: "Step speed up or down", text: "Adjust by 0.25x anytime without clicking", key: "] / [", tone: "violet" })}
-        ${featureCard({ title: "Hold X temporary boost", text: "Accelerate to 2x while held, restore on release", key: "X" })}
+        ${featureCard({ title: "Hold X temporary boost", text: "Accelerate to 2x while held, restore on release", key: "X", tone: "accent" })}
         ${featureCard({ title: "Instant 1x reset", text: "Snap back to normal playback in one keystroke", key: "\\", tone: "cyan" })}
         ${featureCard({ title: "Custom 1x–10x preset hotkeys", text: "Bind favorite speeds with live conflict detection", key: "1x–10x", tone: "green" })}
       </div>
+      ${calloutBadge({ text: "Hold X to Boost", tone: "pink", style: "left:476px;top:502px;font-size:13px;" })}
+      ${calloutBadge({ text: "Conflict Free", tone: "cyan", style: "left:492px;top:174px;font-size:13px;" })}
+      ${arrowLayer(1280, 800, `
+        <path d="M476 520 Q448 520 426 524" stroke="#ff315a" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-pink)"/>
+        <path d="M492 192 Q462 192 436 196" stroke="#38d6f5" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-cyan)"/>
+      `)}
     `
   },
   {
@@ -1470,17 +1710,23 @@ const assets = [
     height: 800,
     out: path.join("store-assets", "screenshot-03-rules-settings-1280x800.png"),
     body: `
-      <div class="section-title" style="left:72px;top:72px;width:990px;">
+      <div class="section-title" style="left:68px;top:52px;width:1060px;">
         <h1>Never set your speed twice</h1>
-        <p>Players reset speed on every new tab. Save rules globally, per website, or per YouTube channel.</p>
+        <p>Save rules globally, per website domain, or per YouTube channel—100% synced locally.</p>
       </div>
-      ${sitePanel("left:88px;top:238px;width:386px;height:410px;")}
-      ${settingsFocusPanel("left:510px;top:214px;width:396px;height:464px;")}
-      <div class="feature-rail" style="right:84px;top:246px;width:300px;grid-template-columns:1fr;gap:20px;">
-        ${featureCard({ title: "Per website", text: "Speed memory per domain" })}
+      ${sitePanel("left:68px;top:226px;width:368px;height:404px;")}
+      ${settingsFocusPanel("left:468px;top:210px;width:410px;height:468px;")}
+      <div class="feature-rail" style="right:68px;top:236px;width:296px;grid-template-columns:1fr;gap:18px;">
+        ${featureCard({ title: "Per website", text: "Speed memory per domain", tone: "accent" })}
         ${featureCard({ title: "Per channel", text: "YouTube channel memory", tone: "violet" })}
         ${featureCard({ title: "Allow / Blocklist", text: "Choose where it runs", tone: "green" })}
       </div>
+      ${calloutBadge({ text: "Domain Override", tone: "cyan", style: "left:134px;bottom:46px;" })}
+      ${calloutBadge({ text: "YouTube Channel Memory", tone: "violet", style: "left:546px;bottom:46px;" })}
+      ${arrowLayer(1280, 800, `
+        <path d="M214 714 Q214 662 214 640" stroke="#38d6f5" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-cyan)"/>
+        <path d="M648 714 Q648 692 648 684" stroke="#a855f7" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-violet)"/>
+      `)}
     `
   },
   {
@@ -1489,16 +1735,20 @@ const assets = [
     height: 800,
     out: path.join("store-assets", "screenshot-04-insights-1280x800.png"),
     body: `
-      <div class="section-title" style="left:72px;top:76px;width:620px;">
-        <h1 style="font-size:52px;">See every hour you save</h1>
+      <div class="section-title" style="left:68px;top:54px;width:700px;">
+        <h1 style="font-size:50px;">See every hour you save</h1>
         <p>Track time saved and favorite speeds—100% offline in your browser.</p>
       </div>
-      ${analyticsDashboard("left:72px;top:286px;width:704px;height:452px;")}
-      ${popupMock("insights", "right:92px;top:122px;width:348px;")}
-      <div class="feature-rail" style="right:92px;bottom:76px;width:348px;grid-template-columns:1fr;gap:14px;">
+      ${analyticsDashboard("left:68px;top:248px;width:726px;height:486px;")}
+      ${popupMock({ variant: "insights", style: "right:68px;top:76px;width:356px;" })}
+      <div class="feature-rail" style="right:68px;bottom:64px;width:356px;grid-template-columns:1fr;gap:12px;">
         ${featureCard({ title: "100% private & offline", text: "Zero telemetry or accounts", tone: "green" })}
         ${featureCard({ title: "Speed distribution", text: "Know which rates save most", tone: "cyan" })}
       </div>
+      ${calloutBadge({ text: "Lifetime Saved", tone: "pink", style: "left:38px;top:210px;font-size:13px;" })}
+      ${arrowLayer(1280, 800, `
+        <path d="M134 246 Q156 276 184 306" stroke="#ff315a" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-pink)"/>
+      `)}
     `
   },
   {
@@ -1507,12 +1757,24 @@ const assets = [
     height: 800,
     out: path.join("store-assets", "screenshot-05-overlay-1280x800.png"),
     body: `
-      <div class="section-title" style="left:72px;top:68px;width:960px;">
-        <h1 style="font-size:52px;">Smart HUD &amp; clean widget</h1>
-        <p style="font-size:23px;">Fullscreen speed toast plus a widget that never blocks captions or buttons.</p>
+      <div class="section-title" style="left:68px;top:46px;width:1080px;">
+        <h1 style="font-size:50px;">Smart HUD &amp; clean widget</h1>
+        <p style="font-size:22px;">Frosted fullscreen speed toast plus a widget that never blocks captions or player controls.</p>
       </div>
-      ${browserMock({ style: "left:72px;top:228px;width:1136px;height:496px;", className: "no-sidebar", sidebar: false, overlay: true, inline: false })}
-      ${popupMock("control", "right:112px;top:270px;width:292px;")}
+      ${playerStage({
+        style: "left:68px;top:204px;width:1144px;height:524px;",
+        overlay: true,
+        inlineRate: "3.75x",
+        showCenterPlay: false
+      })}
+      <!-- Scale popup cleanly inside canvas so bottom player bar and inline speed pill remain 100% uncovered -->
+      ${popupMock({ variant: "control", activeRate: "3x", style: "right:88px;top:256px;width:320px;transform:scale(0.82);transform-origin:top right;" })}
+      ${calloutBadge({ text: "Frosted HUD Toast", tone: "cyan", style: "left:108px;top:284px;" })}
+      ${calloutBadge({ text: "Obstacle-Free Widget", tone: "pink", style: "left:608px;bottom:14px;" })}
+      ${arrowLayer(1280, 800, `
+        <path d="M238 326 Q284 374 334 408" stroke="#38d6f5" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-cyan)"/>
+        <path d="M844 758 Q934 752 992 712" stroke="#ff315a" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-pink)"/>
+      `)}
     `
   },
   {
@@ -1521,9 +1783,10 @@ const assets = [
     height: 800,
     out: path.join("store-assets", "screenshot-06-why-install-1280x800.png"),
     body: `
-      <div class="section-title" style="left:72px;top:70px;width:960px;">
-        <h1 style="font-size:52px;">Built to fix video playback friction</h1>
-        <p style="font-size:23px;">Every annoying player limit solved in one lightweight extension.</p>
+      <div style="position:absolute;left:68px;top:44px;">${brandBlock()}</div>
+      <div class="section-title" style="left:68px;top:114px;width:1080px;">
+        <h1 style="font-size:48px;">Built to fix video playback friction</h1>
+        <p style="font-size:21px;margin-top:8px;">Every annoying player limit solved in one lightweight extension.</p>
       </div>
       <div class="compare-grid">
         <div class="compare-card">
@@ -1535,7 +1798,7 @@ const assets = [
             <div class="compare-item"><div class="compare-badge">✕</div><div><strong>Cluttered overlays</strong><p>Bad widgets cover subtitles, mute buttons, and badges.</p></div></div>
           </div>
         </div>
-        <div class="compare-card after">
+        <div class="compare-card after neon-card">
           <div class="compare-head"><b>SpeedMint</b><span>Solved</span></div>
           <div class="compare-list">
             <div class="compare-item"><div class="compare-badge">✓</div><div><strong>0.25x to 10x unlocked</strong><p>Override native player limits or sync cleanly on any site.</p></div></div>
@@ -1549,6 +1812,11 @@ const assets = [
   }
 ];
 
+/**
+ * Renders one HTML asset specification into an exact-size PNG via headless Chrome.
+ * @param {object} asset - Asset descriptor containing id, dimensions, output path, and HTML body.
+ * @returns {void}
+ */
 const renderAsset = (asset) => {
   const outPath = path.join(rootDir, asset.out);
   const htmlPath = path.join(tempDir, `${asset.id}.html`);
@@ -1631,12 +1899,15 @@ web_store_dir = os.path.join(root, "website", "assets", "store")
 s1_png = os.path.join(store_dir, "screenshot-01-control-1280x800.png")
 s1_jpg = os.path.join(store_dir, "screenshot-01-control-1280x800.jpg")
 if os.path.exists(s1_png):
-    Image.open(s1_png).convert("RGB").save(s1_jpg, "JPEG", quality=90, optimize=True)
+    Image.open(s1_png).convert("RGB").save(s1_jpg, "JPEG", quality=92, optimize=True)
     os.remove(s1_png)
 
+# Sync standard promo and numbered screenshots (skip custom standalone exports)
 for name in os.listdir(store_dir):
     src = os.path.join(store_dir, name)
     if not os.path.isfile(src):
+        continue
+    if not (name.startswith("promo-") or name.startswith("screenshot-")):
         continue
     if not name.lower().endswith((".png", ".jpg", ".jpeg")):
         continue
@@ -1644,7 +1915,7 @@ for name in os.listdir(store_dir):
     shutil.copy2(src, dst)
     stem = os.path.splitext(name)[0]
     webp_dst = os.path.join(web_store_dir, f"{stem}.webp")
-    Image.open(src).convert("RGB").save(webp_dst, "WEBP", quality=86, method=6)
+    Image.open(src).convert("RGB").save(webp_dst, "WEBP", quality=88, method=6)
     print(f"synced {name} + {stem}.webp")
 `;
 
