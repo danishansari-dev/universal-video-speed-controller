@@ -1,6 +1,6 @@
 {
   "name": "speedmint",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "SpeedMint – Video Speed Controller for Chrome and Firefox (0.25x to 10x)",
   "type": "commonjs",
   "scripts": {
