@@ -4,24 +4,25 @@
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
   "version": "0.3.1",
+  "homepage_url": "https://speedmint.vercel.app/",
   "action": {
     "default_title": "__MSG_actionTitle__",
-    "default_popup": "popup.html",
+    "default_popup": "popup/popup.html",
     "default_icon": {
-      "16": "assets/icons/icon-16.png",
-      "32": "assets/icons/icon-32.png",
-      "48": "assets/icons/icon-48.png",
-      "128": "assets/icons/icon-128.png"
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
     }
   },
   "icons": {
-    "16": "assets/icons/icon-16.png",
-    "32": "assets/icons/icon-32.png",
-    "48": "assets/icons/icon-48.png",
-    "128": "assets/icons/icon-128.png"
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
   },
   "background": {
-    "scripts": ["background.js"]
+    "scripts": ["src/background.js"]
   },
   "permissions": [
     "activeTab",
@@ -39,11 +40,11 @@
         "https://chromewebstore.google.com/*"
       ],
       "js": [
-        "constants.js",
-        "content.js"
+        "src/constants.js",
+        "src/content.js"
       ],
       "css": [
-        "styles.css"
+        "src/styles.css"
       ],
       "run_at": "document_idle",
       "all_frames": true
@@ -58,7 +59,7 @@
         "https://chromewebstore.google.com/*"
       ],
       "js": [
-        "inject.js"
+        "src/inject.js"
       ],
       "run_at": "document_start",
       "world": "MAIN",
