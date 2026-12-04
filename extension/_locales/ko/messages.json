@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "범용 비디오 속도 조절기",
+    "message": "SpeedMint – 비디오 속도 조절기",
     "description": "The name of the extension."
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "The description of the extension."
   },
   "actionTitle": {
-    "message": "비디오 속도 조절기",
+    "message": "SpeedMint",
     "description": "The tooltip title for the extension toolbar button."
   }
 }
