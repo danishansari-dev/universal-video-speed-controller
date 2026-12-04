@@ -13,7 +13,7 @@
  * And guarantees top-right (where mute/CC buttons sit) is never selected as a position.
  */
 
-require("../constants.js");
+require("../extension/src/constants.js");
 
 const mockSettings = {
   themeMode: "dark",
