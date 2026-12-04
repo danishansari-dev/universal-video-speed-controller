@@ -6,7 +6,7 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 const rootDir = path.resolve(__dirname, "..");
-const tempDir = path.join(os.tmpdir(), "uvsc-brand-assets");
+const tempDir = path.join(os.tmpdir(), "speedmint-brand-assets");
 
 const chromeCandidates = [
   process.env.CHROME_PATH,
@@ -49,7 +49,7 @@ const logoSvg = (className = "") => `
   </svg>
 `;
 
-const brandBlock = (modifier = "", name = "Universal Video Speed Controller", tagline = "Premium control for HTML5 video") => `
+const brandBlock = (modifier = "", name = "SpeedMint", tagline = "Video Speed Controller") => `
   <div class="brand-lockup ${modifier}">
     ${logoSvg("brand-logo")}
     <div>
@@ -83,7 +83,7 @@ const compactControl = (style = "") => `
   <div class="compact-control" style="${escapeAttr(style)}">
     <div class="compact-head">
       ${logoSvg("compact-logo")}
-      <span>Universal Speed</span>
+      <span>SpeedMint</span>
       <i></i>
     </div>
     <div class="compact-body">
@@ -166,7 +166,7 @@ const popupMock = (variant = "control", style = "", className = "") => {
     <div class="popup-mock ${className}" style="${escapeAttr(style)}">
       <div class="popup-top">
         ${logoSvg("popup-logo")}
-        <div><b>Universal Speed</b><span><i></i>Active</span></div>
+        <div><b>SpeedMint</b><span><i></i>Active</span></div>
         <div class="mock-toggle"></div>
       </div>
       <div class="popup-tabs">
@@ -1354,7 +1354,7 @@ const assets = [
     width: size,
     height: size,
     transparent: true,
-    out: path.join("assets", "icons", `icon-${size}.png`),
+    out: path.join("extension", "icons", `icon-${size}.png`),
     body: `<div class="icon-stage">${logoSvg()}</div>`
   })),
   {
@@ -1362,7 +1362,7 @@ const assets = [
     width: 1024,
     height: 1024,
     transparent: true,
-    out: path.join("assets", "icons", "logo-transparent.png"),
+    out: path.join("store-assets", "brand", "logo-transparent.png"),
     body: `<div class="icon-stage">${logoSvg()}</div>`
   },
   {
@@ -1370,7 +1370,7 @@ const assets = [
     width: 196,
     height: 64,
     transparent: true,
-    out: path.join("assets", "icons", "icon-preview-strip.png"),
+    out: path.join("store-assets", "brand", "icon-preview-strip.png"),
     body: `
       <div class="icon-stage" style="display:flex;gap:12px;align-items:center;justify-content:center;background:transparent;">
         ${[16, 32, 48, 56].map((size) => `<div style="width:${size}px;height:${size}px">${logoSvg()}</div>`).join("")}
@@ -1381,9 +1381,9 @@ const assets = [
     id: "promo-small",
     width: 440,
     height: 280,
-    out: path.join("assets", "store", "promo-440x280.png"),
+    out: path.join("store-assets", "promo-440x280.png"),
     body: `
-      ${brandBlock("small", "Universal Speed")}
+      ${brandBlock("small", "SpeedMint")}
       <h1>Break the 2x<br>speed limit</h1>
       ${browserMock({ style: "right:-150px;top:46px;width:318px;height:212px;", className: "no-sidebar", sidebar: false })}
       ${compactControl("right:16px;top:58px;")}
@@ -1393,7 +1393,7 @@ const assets = [
     id: "promo-wide",
     width: 1400,
     height: 560,
-    out: path.join("assets", "store", "promo-1400x560.png"),
+    out: path.join("store-assets", "promo-1400x560.png"),
     body: `
       ${brandBlock()}
       <h1 style="top:164px;font-size:52px;width:540px;">Break the 2x limit</h1>
@@ -1411,7 +1411,7 @@ const assets = [
     id: "main",
     width: 1280,
     height: 800,
-    out: path.join("assets", "store", "promo-1280x800.png"),
+    out: path.join("store-assets", "promo-1280x800.png"),
     body: `
       ${brandBlock()}
       <h1 style="width:500px;font-size:54px;">Break the 2x limit on any video</h1>
@@ -1430,7 +1430,7 @@ const assets = [
     id: "control",
     width: 1280,
     height: 800,
-    out: path.join("assets", "store", "screenshot-01-control-1280x800.png"),
+    out: path.join("store-assets", "screenshot-01-control-1280x800.png"),
     body: `
       <div class="section-title" style="left:72px;top:78px;width:620px;">
         <h1>Bypass the 2x playback cap</h1>
@@ -1449,7 +1449,7 @@ const assets = [
     id: "shortcuts",
     width: 1280,
     height: 800,
-    out: path.join("assets", "store", "screenshot-02-shortcuts-1280x800.png"),
+    out: path.join("store-assets", "screenshot-02-shortcuts-1280x800.png"),
     body: `
       ${shortcutPanel("left:80px;top:112px;width:430px;height:566px;")}
       <div class="section-title" style="left:580px;top:108px;width:560px;">
@@ -1468,7 +1468,7 @@ const assets = [
     id: "rules",
     width: 1280,
     height: 800,
-    out: path.join("assets", "store", "screenshot-03-rules-settings-1280x800.png"),
+    out: path.join("store-assets", "screenshot-03-rules-settings-1280x800.png"),
     body: `
       <div class="section-title" style="left:72px;top:72px;width:990px;">
         <h1>Never set your speed twice</h1>
@@ -1487,7 +1487,7 @@ const assets = [
     id: "insights",
     width: 1280,
     height: 800,
-    out: path.join("assets", "store", "screenshot-04-insights-1280x800.png"),
+    out: path.join("store-assets", "screenshot-04-insights-1280x800.png"),
     body: `
       <div class="section-title" style="left:72px;top:76px;width:620px;">
         <h1 style="font-size:52px;">See every hour you save</h1>
@@ -1505,7 +1505,7 @@ const assets = [
     id: "overlay",
     width: 1280,
     height: 800,
-    out: path.join("assets", "store", "screenshot-05-overlay-1280x800.png"),
+    out: path.join("store-assets", "screenshot-05-overlay-1280x800.png"),
     body: `
       <div class="section-title" style="left:72px;top:68px;width:960px;">
         <h1 style="font-size:52px;">Smart HUD &amp; clean widget</h1>
@@ -1519,7 +1519,7 @@ const assets = [
     id: "why-install",
     width: 1280,
     height: 800,
-    out: path.join("assets", "store", "screenshot-06-why-install-1280x800.png"),
+    out: path.join("store-assets", "screenshot-06-why-install-1280x800.png"),
     body: `
       <div class="section-title" style="left:72px;top:70px;width:960px;">
         <h1 style="font-size:52px;">Built to fix video playback friction</h1>
@@ -1536,7 +1536,7 @@ const assets = [
           </div>
         </div>
         <div class="compare-card after">
-          <div class="compare-head"><b>Universal Speed Controller</b><span>Solved</span></div>
+          <div class="compare-head"><b>SpeedMint</b><span>Solved</span></div>
           <div class="compare-list">
             <div class="compare-item"><div class="compare-badge">✓</div><div><strong>0.25x to 10x unlocked</strong><p>Override native player limits or sync cleanly on any site.</p></div></div>
             <div class="compare-item"><div class="compare-badge">✓</div><div><strong>Per-site &amp; channel memory</strong><p>Auto-applies your exact speed on every return visit.</p></div></div>
@@ -1601,4 +1601,59 @@ for (const asset of assets) {
   renderAsset(asset);
 }
 
+/**
+ * Syncs freshly rendered icons and store images into website/assets/ and generates
+ * optimized WebP + JPEG variants via Python Pillow for fast marketing page loads.
+ * @returns {void}
+ */
+function syncWebsiteAssets() {
+  const websiteIconsDir = path.join(rootDir, "website", "assets", "icons");
+  const websiteStoreDir = path.join(rootDir, "website", "assets", "store");
+  fs.mkdirSync(websiteIconsDir, { recursive: true });
+  fs.mkdirSync(websiteStoreDir, { recursive: true });
+
+  for (const size of [48, 128]) {
+    fs.copyFileSync(
+      path.join(rootDir, "extension", "icons", `icon-${size}.png`),
+      path.join(websiteIconsDir, `icon-${size}.png`)
+    );
+  }
+
+  const pyScript = `
+import os, shutil
+from PIL import Image
+
+root = r"""${rootDir}"""
+store_dir = os.path.join(root, "store-assets")
+web_store_dir = os.path.join(root, "website", "assets", "store")
+
+# Convert screenshot-01 PNG to JPEG for smaller repo/store footprint and remove intermediate PNG
+s1_png = os.path.join(store_dir, "screenshot-01-control-1280x800.png")
+s1_jpg = os.path.join(store_dir, "screenshot-01-control-1280x800.jpg")
+if os.path.exists(s1_png):
+    Image.open(s1_png).convert("RGB").save(s1_jpg, "JPEG", quality=90, optimize=True)
+    os.remove(s1_png)
+
+for name in os.listdir(store_dir):
+    src = os.path.join(store_dir, name)
+    if not os.path.isfile(src):
+        continue
+    if not name.lower().endswith((".png", ".jpg", ".jpeg")):
+        continue
+    dst = os.path.join(web_store_dir, name)
+    shutil.copy2(src, dst)
+    stem = os.path.splitext(name)[0]
+    webp_dst = os.path.join(web_store_dir, f"{stem}.webp")
+    Image.open(src).convert("RGB").save(webp_dst, "WEBP", quality=86, method=6)
+    print(f"synced {name} + {stem}.webp")
+`;
+
+  const pyRes = spawnSync("python", ["-c", pyScript], { encoding: "utf8" });
+  if (pyRes.status !== 0) {
+    throw new Error(`Failed to convert/sync website assets: ${pyRes.stderr || pyRes.stdout}`);
+  }
+  if (pyRes.stdout) process.stdout.write(pyRes.stdout);
+}
+
+syncWebsiteAssets();
 fs.rmSync(tempDir, { recursive: true, force: true });
