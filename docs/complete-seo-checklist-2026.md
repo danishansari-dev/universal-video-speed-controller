@@ -21,9 +21,10 @@ with React, Vite, Next.js, WordPress, or Shopify.
 ## SpeedMint Project Audit Log (Updated: 2026-12-04)
 
 -   **Website & Hosting (`https://speedmint.vercel.app/`):** Live on Vercel Edge CDN with valid SSL, HSTS, Brotli (`br`) compression, HTTP-to-HTTPS `308` redirect, HTTP `200` verified across all `11` sitemap URLs, and HTTP `404` on missing paths. *(Follow-up: optional custom domain; fix `h1 -> h3` heading skips on `faq.html` and `changelog.html`.)*
+-   **PageSpeed & Rich Results (`2026-12-04`):** Google PageSpeed Insights scored **97/100** Perf, **97** Accessibility, **96** Best Practices, **100** SEO on Mobile (`LCP 1.5s`, `CLS 0`, `TBT 20ms`) and **100** Perf, **97** Accessibility, **96** Best Practices, **100** SEO on Desktop (`LCP 0.7s`, `CLS 0.001`). Fixed Lighthouse accessibility findings locally (`<main>` landmarks on `index`/`features`/`how-it-works`/`faq`, sequential headings across all pages, `<track kind="captions">` on demo video). Google Rich Results Test validated `SoftwareApplication` with `0` errors (`1` optional `aggregateRating` notice).
 -   **Google Search Console:** Verified via `google4ae56450bd2445c4.html`; `sitemap.xml` (`11` URLs) submitted. *(Follow-up: URL Inspection hit daily quota limit—retry inspection/indexing tomorrow and link once GA4 is created.)*
--   **Bing Webmaster Tools:** Verified via `BingSiteAuth.xml` + `msvalidate.01`; `sitemap.xml` crawled `Success` (`11` URLs), URL Submission completed, and Site Scan started (dashboard metrics populating over 48 hours).
--   **Google Tag Manager (`GTM-WGCMWJMH`):** Container tag installed immediately after `<head>` on all `13` HTML pages in `website/`, and `speedmint.vercel.app` added to Monitored domains. *(Follow-up: `git push origin main` to deploy, click **Test** in GTM, then create a GA4 property for `speedmint.vercel.app` and publish its `G-...` Google Tag inside `GTM-WGCMWJMH`.)*
+-   **Bing Webmaster Tools:** Verified via `BingSiteAuth.xml` + `msvalidate.01` under your Bing Webmaster Microsoft session; `sitemap.xml` crawled `Success` (`11` URLs), URL Submission completed, and Site Scan started. *(Note: the separate Google OAuth Bing session did not list `speedmint.vercel.app`.)*
+-   **Google Tag Manager (`GTM-WGCMWJMH`):** Container tag installed immediately after `<head>` on all `13` HTML pages in `website/`, `speedmint.vercel.app` added to Monitored domains, and **live tag detection verified** (`200 OK` green check in GTM). *(Follow-up: create a GA4 property for `speedmint.vercel.app` and publish its `G-...` Google Tag inside `GTM-WGCMWJMH`.)*
 -   **Chrome Web Store (`gjinmpjidodkbcgooeldokolkgejcfcp`):** Updated `v0.3.2` English + all `9` localized descriptions (`zh-CN`, `zh-TW`, `fr`, `de`, `hi`, `it`, `ja`, `ko`, `es`), set Category to `Tools`, aligned `website/privacy.html` with `User activity`, and submitted for review (**Status: Pending review**).
 
 ------------------------------------------------------------------------
@@ -198,8 +199,8 @@ intent.
 ## Heading structure and page content
 
 -   [x] Use a clear main heading.
--   [ ] Organize sections with descriptive H2 and H3 headings.
--   [ ] Keep heading hierarchy logical.
+-   [x] Organize sections with descriptive H2 and H3 headings.
+-   [x] Keep heading hierarchy logical.
 -   [x] Make the page's purpose clear near the beginning.
 -   [x] Answer the visitor's likely question or need.
 -   [x] Use relevant terms naturally.
@@ -324,8 +325,8 @@ Checklist:
 -   [x] Ensure structured data matches visible page content.
 -   [x] Use accurate names, URLs, prices, availability, and dates.
 -   [x] Do not add fake reviews or ratings.
--   [ ] Validate markup.
--   [ ] Fix errors and investigate warnings.
+-   [x] Validate markup.
+-   [x] Fix errors and investigate warnings.
 -   [ ] Revalidate after template or content changes.
 
 Testing tools: - [Google Rich Results
@@ -351,8 +352,8 @@ by mobile and desktop where applicable.
 
 ## Performance checklist
 
--   [ ] Test important templates with PageSpeed Insights.
--   [ ] Test both mobile and desktop.
+-   [x] Test important templates with PageSpeed Insights.
+-   [x] Test both mobile and desktop.
 -   [ ] Review field data when available.
 -   [ ] Improve Largest Contentful Paint.
 -   [ ] Reduce JavaScript bundle size.
@@ -399,7 +400,7 @@ Report](https://developer.chrome.com/docs/crux/)
 
 ## Accessibility
 
--   [ ] Use semantic HTML.
+-   [x] Use semantic HTML.
 -   [x] Add meaningful ALT text to informative images.
 -   [ ] Use empty ALT text for decorative images.
 -   [x] Associate labels with form fields.
@@ -408,7 +409,7 @@ Report](https://developer.chrome.com/docs/crux/)
 -   [ ] Maintain sufficient color contrast.
 -   [x] Use descriptive link text.
 -   [x] Use buttons for actions and links for navigation.
--   [ ] Provide captions or transcripts for relevant media.
+-   [x] Provide captions or transcripts for relevant media.
 -   [ ] Test key flows with assistive technology where possible.
 
 Tools: - [WAVE Accessibility Checker](https://wave.webaim.org/) -
@@ -688,7 +689,7 @@ Use this condensed checklist before launching a new website.
 -   [x] Unique title tags
 -   [x] Useful meta descriptions
 -   [x] Clear H1 headings
--   [ ] Logical heading hierarchy
+-   [x] Logical heading hierarchy
 -   [x] Descriptive URLs
 -   [x] Image ALT text
 -   [x] Image compression
@@ -702,19 +703,19 @@ Use this condensed checklist before launching a new website.
 -   [x] WebSite schema where appropriate
 -   [x] Breadcrumb schema where appropriate
 -   [x] Page-specific schema where appropriate
--   [ ] Structured data validated
+-   [x] Structured data validated
 
 ## Phase 5: Performance and mobile
 
 -   [x] Responsive design
--   [ ] PageSpeed Insights tested
+-   [x] PageSpeed Insights tested
 -   [ ] Core Web Vitals reviewed
 -   [x] Images optimized
 -   [ ] JavaScript optimized
 -   [ ] CSS optimized
 -   [ ] Caching configured
 -   [x] CDN configured where appropriate
--   [ ] No major layout shifts
+-   [x] No major layout shifts
 -   [ ] Mobile navigation and forms tested
 
 ## Phase 6: Content
@@ -749,8 +750,8 @@ Use this condensed checklist before launching a new website.
 -   [x] Check missing or unclear H1 headings
 -   [x] Check canonical errors
 -   [x] Check indexability
--   [ ] Check mobile rendering
--   [ ] Check structured data
+-   [x] Check mobile rendering
+-   [x] Check structured data
 -   [ ] Check security issues
 -   [ ] Check JavaScript rendering
 -   [x] Confirm important pages are internally linked
