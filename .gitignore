@@ -1,6 +1,8 @@
 node_modules/
+dist/
 PUBLISHING.md
 *.zip
 
-# Ignore the Chrome Web Store manual resubmission documentation to avoid tracking store-specific instructions in the repository
+# Why this exists:
+# Ignore local Chrome Web Store manual resubmission notes so store-specific operator docs stay private.
 docs/chrome-web-store-manual-resubmission.md
