@@ -14,7 +14,7 @@ const DEFAULT_SHORTCUTS = globalThis.YSC_DEFAULT_SHORTCUTS || {};
 // Use the shared STORAGE_KEYS from constants.js — names now match actual storage semantics
 const STORAGE_KEYS = globalThis.YSC_STORAGE_KEYS || {};
 if (!globalThis.YSC_DEFAULT_SHORTCUTS) {
-  console.error("[Video Speed Controller] Shared constants failed to load.");
+  console.error("[SpeedMint] Shared constants failed to load.");
 }
 const SETTING_DEFS = [
   ["widgetEnabled", "Floating widget", "Inline or floating controls"],
